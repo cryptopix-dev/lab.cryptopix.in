@@ -27,25 +27,6 @@
             z-index: -1;
         }
 
-        /* ---------------- CUSTOM CURSOR (DESKTOP ONLY) ---------------- */
-        @media (min-width: 768px) {
-            body {
-                cursor: none;
-            }
-            #cursor-dot {
-                position: fixed;
-                width: 14px;
-                height: 14px;
-                border-radius: 50%;
-                border: 2px solid #00eaff;
-                background: rgba(0, 234, 255, 0.15);
-                pointer-events: none;
-                transform: translate(-50%, -50%);
-                z-index: 9998;
-                mix-blend-mode: screen;
-                transition: transform 0.06s ease-out, opacity 0.2s;
-            }
-        }
 
         /* ---------------- LOADING SCREEN ---------------- */
         #loading-screen {
@@ -404,8 +385,6 @@
 
 <body>
 
-<!-- Custom cursor (desktop only) -->
-<div id="cursor-dot"></div>
 
 <!-- STARFIELD -->
 <canvas id="star-canvas"></canvas>
@@ -577,19 +556,6 @@ setTimeout(() => {
     }, 900);
 }, 3300);
 
-/* ---------------- CUSTOM CURSOR ---------------- */
-const cursorDot = document.getElementById('cursor-dot');
-if (cursorDot) {
-    document.addEventListener('mousemove', (e) => {
-        cursorDot.style.left = e.clientX + 'px';
-        cursorDot.style.top = e.clientY + 'px';
-        cursorDot.style.opacity = 1;
-    });
-
-    document.addEventListener('mouseleave', () => {
-        cursorDot.style.opacity = 0;
-    });
-}
 
 /* ---------------- BUTTON RIPPLE EFFECT ---------------- */
 document.querySelectorAll('.btn-quantum').forEach(btn => {

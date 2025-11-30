@@ -250,12 +250,20 @@ def audio_page():
             flash('Password is required for encryption.')
             return redirect(url_for('audio_page'))
         try:
-            filename = secure_filename(file.filename)
-            file_path = os.path.join(app.config['UPLOAD_FOLDER'], filename)
-            file.save(file_path)
+            # Save to temp file to avoid triggering reload
+            with tempfile.NamedTemporaryFile(delete=False) as temp_file:
+                file.save(temp_file)
+                temp_file_path = temp_file.name
+            # Check file size limit (10 MB)
+            if os.path.getsize(temp_file_path) > 10 * 1024 * 1024:
+                os.remove(temp_file_path)
+                flash('File size exceeds 10 MB limit.')
+                return redirect(url_for('audio_page'))
+            logger.info(f"Starting encryption for {temp_file_path}")
             encrypted_uuid = encrypt_file(
-                file_path, password, original_filename=file.filename)
-            os.remove(file_path)  # Clean up uploaded file
+                temp_file_path, password, original_filename=file.filename)
+            logger.info(f"Encryption completed: {encrypted_uuid}")
+            os.remove(temp_file_path)  # Clean up uploaded file
             return render_template('encrypted_result.html', uuid=encrypted_uuid)
         except Exception as e:
             flash(f'Encryption failed: {str(e)}')
