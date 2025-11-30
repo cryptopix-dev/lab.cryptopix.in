@@ -3,7 +3,8 @@ import tempfile
 import logging
 import io
 import secrets
-from datetime import datetime
+import uuid
+from datetime import datetime, timedelta
 from flask import Flask, render_template, request, send_file, flash, redirect, url_for
 from werkzeug.utils import secure_filename
 from clwe import ColorCipher
@@ -21,9 +22,31 @@ os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
 
 cipher = ColorCipher()
 
+# In-memory storage for encrypted and decrypted files
+encrypted_files = {}  # uuid: {'data': bytes, 'timestamp': datetime, 'filename': str}
+decrypted_files = {}  # uuid: {'data': bytes, 'timestamp': datetime, 'filename': str}
+
+# Expiry time for stored files (1 hour)
+EXPIRY_TIME = timedelta(hours=1)
+
+
+def cleanup_expired_files():
+    """Remove expired entries from in-memory storage."""
+    now = datetime.now()
+    expired_encrypted = [k for k, v in encrypted_files.items(
+    ) if now - v['timestamp'] > EXPIRY_TIME]
+    for k in expired_encrypted:
+        del encrypted_files[k]
+    expired_decrypted = [k for k, v in decrypted_files.items(
+    ) if now - v['timestamp'] > EXPIRY_TIME]
+    for k in expired_decrypted:
+        del decrypted_files[k]
+    logger.info(
+        f"Cleaned up {len(expired_encrypted)} encrypted and {len(expired_decrypted)} decrypted files")
+
 
 def encrypt_file(file_path, password, embed_filename=True, original_filename=None):
-    """Encrypt a file using ColorCipher and return the path to the encrypted .webp image."""
+    """Encrypt a file using ColorCipher and return the UUID of the stored encrypted data."""
     try:
         if embed_filename:
             # Read file data and embed filename with length prefix
@@ -50,33 +73,25 @@ def encrypt_file(file_path, password, embed_filename=True, original_filename=Non
             # Encrypt the file directly
             encrypted_image = cipher.encrypt_to_image(file_path, password)
 
-        # Create cryptopixfiles directory if not exists
-        crypto_dir = 'cryptopixfiles'
-        os.makedirs(crypto_dir, exist_ok=True)
+        # Generate UUID and store in memory
+        file_uuid = str(uuid.uuid4())
+        encrypted_filename = f"encrypted{secrets.token_hex(8)}.webp"
+        encrypted_files[file_uuid] = {
+            'data': encrypted_image,
+            'timestamp': datetime.now(),
+            'filename': encrypted_filename
+        }
 
-        # Generate unique filename
-        random_str = secrets.token_hex(8)  # 16 character random hex string
-        encrypted_filename = f"encrypted{random_str}.webp"
-        encrypted_path = os.path.join(crypto_dir, encrypted_filename)
-
-        # Save encrypted image
-        with open(encrypted_path, "wb") as f:
-            f.write(encrypted_image)
-
-        logger.info(f"File encrypted successfully: {encrypted_path}")
-        return encrypted_path
+        logger.info(f"File encrypted successfully: UUID {file_uuid}")
+        return file_uuid
     except Exception as e:
         logger.error(f"Encryption failed for {file_path}: {e}")
         raise
 
 
-def decrypt_file(encrypted_image_path, password, output_dir, embed_filename=True):
-    """Decrypt an encrypted .webp image and return the path to the decrypted file."""
+def decrypt_file(encrypted_data, password, embed_filename=True):
+    """Decrypt an encrypted .webp image data and return the decrypted data and filename."""
     try:
-        # Read encrypted image data
-        with open(encrypted_image_path, "rb") as f:
-            encrypted_data = f.read()
-
         if embed_filename:
             # Decrypt to a temporary directory first
             with tempfile.TemporaryDirectory() as temp_dir:
@@ -100,20 +115,19 @@ def decrypt_file(encrypted_image_path, password, output_dir, embed_filename=True
                     # Too short, treat as old
                     filename = "decrypted_file"
                     file_data = embedded_data
-                # Write to output_dir with extracted filename
-                output_path = os.path.join(output_dir, filename)
-                with open(output_path, 'wb') as f:
-                    f.write(file_data)
-                decrypted_path = output_path
         else:
-            # Decrypt directly
-            decrypted_path = cipher.decrypt_from_image(
-                encrypted_data, password, output_dir=output_dir)
+            # Decrypt directly to temp
+            with tempfile.TemporaryDirectory() as temp_dir:
+                temp_decrypted_path = cipher.decrypt_from_image(
+                    encrypted_data, password, output_dir=temp_dir)
+                with open(temp_decrypted_path, 'rb') as f:
+                    file_data = f.read()
+                filename = "decrypted_file"
 
-        logger.info(f"File decrypted successfully: {decrypted_path}")
-        return decrypted_path
+        logger.info(f"File decrypted successfully: {filename}")
+        return file_data, filename
     except Exception as e:
-        logger.error(f"Decryption failed for {encrypted_image_path}: {e}")
+        logger.error(f"Decryption failed: {e}")
         raise
 
 
@@ -142,37 +156,26 @@ def encrypt_text(text, password):
         raise
 
 
-def decrypt_text(encrypted_image_path, password):
-    """Decrypt an encrypted image to text by decrypting to a temp file, reading it, and cleaning up."""
+def decrypt_text(encrypted_data, password):
+    """Decrypt an encrypted image data to text."""
     try:
-        # Create temporary directory for decryption
-        with tempfile.TemporaryDirectory() as temp_dir:
-            # Decrypt to temp directory
-            decrypted_path = decrypt_file(
-                encrypted_image_path, password, temp_dir, embed_filename=True)
+        # Decrypt the data
+        file_data, filename = decrypt_file(
+            encrypted_data, password, embed_filename=True)
 
-            logger.info(f"Decrypted file path: {decrypted_path}")
-            logger.info(
-                f"Decrypted file exists: {os.path.exists(decrypted_path)}")
-            if os.path.exists(decrypted_path):
-                file_size = os.path.getsize(decrypted_path)
-                logger.info(f"Decrypted file size: {file_size} bytes")
+        # Read the decrypted text
+        decrypted_text = file_data.decode('utf-8')
 
-            # Read the decrypted text
-            with open(decrypted_path, 'r', encoding='utf-8') as f:
-                decrypted_text = f.read()
+        logger.info(f"Decrypted text length: {len(decrypted_text)}")
+        logger.info(f"Decrypted text preview: {repr(decrypted_text[:100])}")
 
-            logger.info(f"Decrypted text length: {len(decrypted_text)}")
-            logger.info(
-                f"Decrypted text preview: {repr(decrypted_text[:100])}")
-
-        logger.info(f"Text decrypted successfully from {encrypted_image_path}")
+        logger.info("Text decrypted successfully")
         return decrypted_text
     except UnicodeDecodeError as e:
-        logger.error(f"Encoding error reading decrypted file: {e}")
+        logger.error(f"Encoding error reading decrypted data: {e}")
         raise
     except Exception as e:
-        logger.error(f"Text decryption failed for {encrypted_image_path}: {e}")
+        logger.error(f"Text decryption failed: {e}")
         raise
 
 
@@ -190,9 +193,8 @@ def text_page():
             flash('Text and password are required for encryption.')
             return redirect(url_for('text_page'))
         try:
-            encrypted_path = encrypt_text(text, password)
-            filename = os.path.basename(encrypted_path)
-            return render_template('encrypted_result.html', filename=filename)
+            encrypted_uuid = encrypt_text(text, password)
+            return render_template('encrypted_result.html', uuid=encrypted_uuid)
         except Exception as e:
             flash(f'Encryption failed: {str(e)}')
     return render_template('text.html')
@@ -223,12 +225,11 @@ def file_page():
                 flash('File size exceeds 10 MB limit.')
                 return redirect(url_for('file_page'))
             logger.info(f"Starting encryption for {temp_file_path}")
-            encrypted_path = encrypt_file(
+            encrypted_uuid = encrypt_file(
                 temp_file_path, password, original_filename=file.filename)
-            logger.info(f"Encryption completed: {encrypted_path}")
+            logger.info(f"Encryption completed: {encrypted_uuid}")
             os.remove(temp_file_path)  # Clean up uploaded file
-            filename = os.path.basename(encrypted_path)
-            return render_template('encrypted_result.html', filename=filename)
+            return render_template('encrypted_result.html', uuid=encrypted_uuid)
         except Exception as e:
             flash(f'Encryption failed: {str(e)}')
     return render_template('file.html')
@@ -252,11 +253,10 @@ def audio_page():
             filename = secure_filename(file.filename)
             file_path = os.path.join(app.config['UPLOAD_FOLDER'], filename)
             file.save(file_path)
-            encrypted_path = encrypt_file(
+            encrypted_uuid = encrypt_file(
                 file_path, password, original_filename=file.filename)
             os.remove(file_path)  # Clean up uploaded file
-            filename = os.path.basename(encrypted_path)
-            return render_template('encrypted_result.html', filename=filename)
+            return render_template('encrypted_result.html', uuid=encrypted_uuid)
         except Exception as e:
             flash(f'Encryption failed: {str(e)}')
     return render_template('audio.html')
@@ -277,47 +277,62 @@ def decryption_page():
             flash('Password is required for decryption.')
             return redirect(url_for('decryption_page'))
         try:
-            filename = secure_filename(file.filename)
-            file_path = os.path.join(app.config['UPLOAD_FOLDER'], filename)
-            file.save(file_path)
-            # Create temp dir for decryption
-            with tempfile.TemporaryDirectory() as temp_dir:
-                decrypted_path = decrypt_file(file_path, password, temp_dir)
-                # Get the actual filename from the temp dir
-                files = os.listdir(temp_dir)
-                if not files:
-                    flash('Decryption failed: no decrypted file found.')
-                    return redirect(url_for('decryption_page'))
-                original_filename = files[0]
-                with open(os.path.join(temp_dir, original_filename), 'rb') as f:
-                    file_data = f.read()
-            os.remove(file_path)  # Clean up uploaded file
-            flash('File decrypted successfully.')
-            return send_file(io.BytesIO(file_data), as_attachment=True, download_name=original_filename)
+            # Read the uploaded file data
+            file_data = file.read()
+            # Decrypt
+            decrypted_data, original_filename = decrypt_file(
+                file_data, password)
+            # Store in memory
+            decrypted_uuid = str(uuid.uuid4())
+            decrypted_files[decrypted_uuid] = {
+                'data': decrypted_data,
+                'timestamp': datetime.now(),
+                'filename': original_filename
+            }
+            return render_template('decrypted_result.html', uuid=decrypted_uuid)
         except Exception as e:
             flash(f'Decryption failed: {str(e)}')
     return render_template('decryption.html')
 
 
-@app.route('/download/<filename>')
-def download_encrypted(filename):
-    crypto_dir = 'cryptopixfiles'
-    file_path = os.path.join(crypto_dir, filename)
-    if os.path.exists(file_path):
-        return send_file(file_path, as_attachment=True)
+@app.route('/download/<uuid>')
+def download_encrypted(uuid):
+    if uuid in encrypted_files:
+        entry = encrypted_files[uuid]
+        if datetime.now() - entry['timestamp'] > EXPIRY_TIME:
+            del encrypted_files[uuid]
+            flash('File expired.')
+            return redirect(url_for('index'))
+        return send_file(io.BytesIO(entry['data']), as_attachment=True, download_name=entry['filename'])
     else:
         flash('File not found.')
         return redirect(url_for('index'))
 
 
-@app.route('/encrypted_image/<filename>')
-def encrypted_image(filename):
-    crypto_dir = 'cryptopixfiles'
-    file_path = os.path.join(crypto_dir, filename)
-    if os.path.exists(file_path):
-        return send_file(file_path, mimetype='image/webp')
+@app.route('/encrypted_image/<uuid>')
+def encrypted_image(uuid):
+    if uuid in encrypted_files:
+        entry = encrypted_files[uuid]
+        if datetime.now() - entry['timestamp'] > EXPIRY_TIME:
+            del encrypted_files[uuid]
+            return 'Image expired', 404
+        return send_file(io.BytesIO(entry['data']), mimetype='image/webp')
     else:
         return 'Image not found', 404
+
+
+@app.route('/download_decrypted/<uuid>')
+def download_decrypted(uuid):
+    if uuid in decrypted_files:
+        entry = decrypted_files[uuid]
+        if datetime.now() - entry['timestamp'] > EXPIRY_TIME:
+            del decrypted_files[uuid]
+            flash('File expired.')
+            return redirect(url_for('index'))
+        return send_file(io.BytesIO(entry['data']), as_attachment=True, download_name=entry['filename'])
+    else:
+        flash('File not found.')
+        return redirect(url_for('index'))
 
 
 if __name__ == '__main__':

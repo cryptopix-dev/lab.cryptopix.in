@@ -228,9 +228,9 @@
         <h1>Encryption Successful</h1>
         <p>Your file has been encrypted. Here is the encrypted image:</p>
 
-        <img src="{{ url_for('encrypted_image', filename=filename) }}" alt="Encrypted Image">
+        <img src="{{ url_for('encrypted_image', uuid=uuid) }}" alt="Encrypted Image">
 
-        <a href="{{ url_for('download_encrypted', filename=filename) }}">Download Encrypted File</a>
+        <a href="{{ url_for('download_encrypted', uuid=uuid) }}">Download Encrypted File</a>
         <a href="{{ url_for('index') }}">Back to Home</a>
     </div>
 </section>
