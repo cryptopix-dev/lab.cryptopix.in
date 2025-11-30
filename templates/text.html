@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quantum Lab – Text Encryption</title>
+
+    <!-- GOOGLE FONTS -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* ---------------- GLOBAL RESET ---------------- */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: black;
+            color: white;
+            overflow-x: hidden;
+        }
+
+        /* ---------------- STARFIELD BACKGROUND (MAIN PAGE) ---------------- */
+        #bg-canvas {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: -1;
+            background: black;
+        }
+
+        /* ---------------- LOADING SCREEN ---------------- */
+        #loading-screen {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: radial-gradient(circle at center, #050818, #000000 70%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            overflow: hidden;
+        }
+
+        /* Canvas for loading stars & comets */
+        #loading-canvas {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+        }
+
+        /* Scanline + distortion overlay */
+        #loading-screen::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: repeating-linear-gradient(
+                0deg,
+                transparent,
+                transparent 2px,
+                rgba(255, 255, 255, 0.03) 2px,
+                rgba(255, 255, 255, 0.03) 4px
+            );
+            animation: distort 2s linear infinite;
+            pointer-events: none;
+        }
+
+        @keyframes distort {
+            0% { background-position: 0% 0%; }
+            25% { background-position: 100% 0%; }
+            50% { background-position: 100% 100%; }
+            75% { background-position: 0% 100%; }
+            100% { background-position: 0% 0%; }
+        }
+
+        .loading-content {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+        }
+
+        #loading-logo {
+            width: 140px;
+            height: 140px;
+            background: url('/static/logo.png');
+            background-size: contain;
+            background-repeat: no-repeat;
+            animation: pulse 2s infinite, glitch 0.55s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 0.8; }
+            50% { transform: scale(1.15); opacity: 1; }
+            100% { transform: scale(1); opacity: 0.8; }
+        }
+
+        @keyframes glitch {
+            0% { transform: translate(0); filter: hue-rotate(0deg); }
+            10% { transform: translate(-1px, 1px); filter: hue-rotate(90deg); }
+            20% { transform: translate(1px, -1px); filter: hue-rotate(180deg); }
+            30% { transform: translate(-1px, -1px); filter: hue-rotate(270deg); }
+            40% { transform: translate(1px, 1px); filter: hue-rotate(0deg); }
+            50% { transform: translate(0); filter: hue-rotate(90deg); }
+            60% { transform: translate(1px, -1px); filter: hue-rotate(180deg); }
+            70% { transform: translate(-1px, 1px); filter: hue-rotate(270deg); }
+            80% { transform: translate(1px, 1px); filter: hue-rotate(0deg); }
+            90% { transform: translate(-1px, -1px); filter: hue-rotate(90deg); }
+            100% { transform: translate(0); filter: hue-rotate(0deg); }
+        }
+
+        @keyframes flicker {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
+        .loading-bar {
+            width: 300px;
+            height: 8px;
+            background: #222;
+            border-radius: 10px;
+            margin-top: 30px;
+            overflow: hidden;
+        }
+
+        .loading-progress {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, #00e7ff, #0077ff);
+            animation: loading 3s linear forwards;
+        }
+
+        @keyframes loading {
+            0% { width: 0; }
+            100% { width: 100%; }
+        }
+
+        #loading-message {
+            margin-top: 20px;
+            font-size: 1.2rem;
+            color: #00eaff;
+            animation: flicker 0.15s infinite;
+        }
+
+        /* ---------------- HEADER ---------------- */
+        header {
+            padding: 20px;
+            text-align: center;
+            position: relative;
+        }
+
+        header img {
+            width: 80px;
+            height: 80px;
+        }
+
+        /* ---------------- CARD SECTION ---------------- */
+        .content-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(0, 255, 255, 0.2);
+            backdrop-filter: blur(8px);
+            border-radius: 15px;
+            width: auto;
+            max-width: 800px;
+            margin: 20px auto 40px auto;
+            padding: 40px;
+            text-align: center;
+            transition: 0.3s;
+        }
+
+        .content-card:hover {
+            box-shadow: 0 0 25px #00eaff;
+        }
+
+        .content-card h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.5rem;
+            color: #00eaff;
+            margin-bottom: 20px;
+            animation: glowText 2.5s infinite alternate;
+        }
+
+        @keyframes glowText {
+            0% { text-shadow: 0 0 10px #00eaff; }
+            100% { text-shadow: 0 0 25px #00eaff; }
+        }
+
+        .content-card h2 {
+            font-size: 1.8rem;
+            margin-top: 30px;
+            margin-bottom: 20px;
+        }
+
+        .content-card form {
+            text-align: left;
+            margin-bottom: 20px;
+        }
+
+        .content-card label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+
+        .content-card textarea,
+        .content-card input[type="password"] {
+            width: 100%;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(0, 255, 255, 0.2);
+            border-radius: 5px;
+            color: white;
+            margin-bottom: 15px;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .content-card textarea:focus,
+        .content-card input[type="password"]:focus {
+            outline: none;
+            border-color: #00eaff;
+            box-shadow: 0 0 10px #00eaff;
+        }
+
+        .content-card button {
+            background: #00eaff;
+            color: black;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .content-card button:hover {
+            background: #0097ff;
+        }
+
+        .flash {
+            color: #ff6b6b;
+            text-align: center;
+            margin-bottom: 20px;
+            list-style: none;
+        }
+
+        /* ---------------- MEDIA QUERIES ---------------- */
+
+        /* Extra Small Devices (phones, < 480px) */
+        @media (max-width: 480px) {
+            header {
+                padding: 10px;
+            }
+            header img {
+                width: 60px;
+                height: 60px;
+            }
+            .content-card {
+                margin: 10px auto 25px auto;
+                padding: 18px;
+                max-width: 96%;
+            }
+            .content-card h1 {
+                font-size: 1.8rem;
+            }
+            .content-card h2 {
+                font-size: 1.3rem;
+                margin-top: 20px;
+                margin-bottom: 15px;
+            }
+            .content-card textarea,
+            .content-card input[type="password"] {
+                font-size: 0.9rem;
+            }
+            .content-card button {
+                padding: 10px 18px;
+                font-size: 0.9rem;
+            }
+            .loading-bar {
+                width: 90%;
+                max-width: 220px;
+            }
+            #loading-message {
+                font-size: 0.9rem;
+            }
+            #loading-logo {
+                width: 110px;
+                height: 110px;
+            }
+        }
+
+        /* Small Devices (phones, 481px - 600px) */
+        @media (min-width: 481px) and (max-width: 600px) {
+            header {
+                padding: 12px;
+            }
+            header img {
+                width: 65px;
+                height: 65px;
+            }
+            .content-card {
+                margin: 12px auto 30px auto;
+                padding: 22px;
+                max-width: 96%;
+            }
+            .content-card h1 {
+                font-size: 2rem;
+            }
+            .content-card h2 {
+                font-size: 1.4rem;
+            }
+            .loading-bar {
+                width: 85%;
+                max-width: 240px;
+            }
+            #loading-message {
+                font-size: 1rem;
+            }
+            #loading-logo {
+                width: 120px;
+                height: 120px;
+            }
+        }
+
+        /* Medium Devices (tablets, 601px - 768px) */
+        @media (min-width: 601px) and (max-width: 768px) {
+            header {
+                padding: 15px;
+            }
+            header img {
+                width: 70px;
+                height: 70px;
+            }
+            .content-card {
+                margin: 15px auto 35px auto;
+                padding: 26px;
+                max-width: 94%;
+            }
+            .content-card h1 {
+                font-size: 2.1rem;
+            }
+            .content-card h2 {
+                font-size: 1.5rem;
+            }
+            .loading-bar {
+                width: 80%;
+                max-width: 260px;
+            }
+            #loading-message {
+                font-size: 1rem;
+            }
+        }
+
+        /* Large Devices (tablets, 769px - 1024px) */
+        @media (min-width: 769px) and (max-width: 1024px) {
+            .content-card {
+                max-width: 750px;
+            }
+        }
+
+        /* Extra Large Devices (desktops, 1025px - 1200px) */
+        @media (min-width: 1025px) and (max-width: 1200px) {
+            .content-card {
+                max-width: 900px;
+            }
+        }
+
+        /* XXL Devices (large desktops, > 1200px) */
+        @media (min-width: 1201px) {
+            .content-card {
+                max-width: 1000px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- MAIN BACKGROUND STARFIELD -->
+<canvas id="bg-canvas"></canvas>
+
+<!-- LOADING SCREEN: MINI QUANTUM NIGHT SKY -->
+<div id="loading-screen">
+    <canvas id="loading-canvas"></canvas>
+    <div class="loading-content">
+        <div id="loading-logo"></div>
+        <p id="loading-message">Entering Quantum Lab by Cryptopix</p>
+        <div class="loading-bar"><div class="loading-progress"></div></div>
+    </div>
+</div>
+
+<!-- HEADER -->
+<header>
+    <img src="/static/logo.png" alt="Quantum Lab Logo">
+</header>
+
+<!-- MAIN CONTENT -->
+<section>
+    <div class="content-card">
+        <h1>Text Encryption / Decryption</h1>
+
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                <ul class="flash">
+                    {% for message in messages %}
+                        <li>{{ message }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        {% endwith %}
+
+        <h2>Encrypt Text</h2>
+        <form method="post">
+            <input type="hidden" name="action" value="encrypt">
+            <label for="text">Text to encrypt:</label>
+            <textarea name="text" id="text" rows="6" required></textarea>
+            <label for="password">Password:</label>
+            <input type="password" name="password" id="password" required>
+            <button type="submit">Encrypt</button>
+        </form>
+    </div>
+</section>
+
+<script>
+/* ---------------- LOADING MESSAGES ---------------- */
+const messages = [
+    "Entering Quantum Lab by Cryptopix",
+    "Initializing Encryption Protocols",
+    "Spinning Up Quantum Nodes",
+    "Loading Secure Algorithms",
+    "Stabilizing Data Universe",
+    "Securing Your Information"
+];
+
+let messageIndex = 0;
+const loadingMessage = document.getElementById("loading-message");
+const messageInterval = setInterval(() => {
+    messageIndex = (messageIndex + 1) % messages.length;
+    loadingMessage.textContent = messages[messageIndex];
+}, 600);
+
+setTimeout(() => {
+    clearInterval(messageInterval);
+}, 3200);
+
+/* ---------------- REMOVE LOADING SCREEN ---------------- */
+setTimeout(() => {
+    const ls = document.getElementById("loading-screen");
+    ls.style.transition = "opacity 0.8s ease";
+    ls.style.opacity = "0";
+    setTimeout(() => {
+        ls.style.display = "none";
+    }, 800);
+}, 3200);
+
+/* ---------------- STARFIELD ANIMATION – MAIN BACKGROUND ---------------- */
+const bgCanvas = document.getElementById("bg-canvas");
+const bgCtx = bgCanvas.getContext("2d");
+let bgStars = [];
+
+function resizeBg() {
+    bgCanvas.width = window.innerWidth;
+    bgCanvas.height = window.innerHeight;
+}
+resizeBg();
+window.addEventListener("resize", () => {
+    resizeBg();
+    bgStars = [];
+    createBgStars();
+});
+
+function createBgStars() {
+    const count = 220;
+    for (let i = 0; i < count; i++) {
+        let direction = "down";
+        const r = Math.random();
+        if (r < 0.1) direction = "left";
+        else if (r < 0.2) direction = "right";
+
+        bgStars.push({
+            x: Math.random() * bgCanvas.width,
+            y: Math.random() * bgCanvas.height,
+            speed: Math.random() * 1.2 + 0.2,
+            size: Math.random() * 2 + 0.5,
+            opacity: Math.random() * 0.8 + 0.2,
+            direction: direction,
+            twinkle: Math.random() * 0.02 - 0.01
+        });
+    }
+}
+createBgStars();
+
+function animateBgStars() {
+    bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+
+    bgStars.forEach(star => {
+        // Movement
+        if (star.direction === "down") {
+            star.y += star.speed * 0.6;
+            if (star.y > bgCanvas.height) star.y = 0;
+        } else if (star.direction === "left") {
+            star.x -= star.speed;
+            if (star.x < 0) star.x = bgCanvas.width;
+        } else if (star.direction === "right") {
+            star.x += star.speed;
+            if (star.x > bgCanvas.width) star.x = 0;
+        }
+
+        // Twinkle
+        star.opacity += star.twinkle;
+        if (star.opacity > 1) star.opacity = 1;
+        if (star.opacity < 0.1) star.opacity = 0.1;
+        star.twinkle = Math.random() * 0.04 - 0.02;
+
+        // Draw star
+        bgCtx.globalAlpha = star.opacity;
+        bgCtx.fillStyle = "white";
+        bgCtx.beginPath();
+        bgCtx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
+        bgCtx.fill();
+
+        // Comet trails for horizontal movers
+        if (star.direction !== "down" && star.size > 1.4) {
+            bgCtx.globalAlpha = star.opacity * 0.45;
+            for (let i = 1; i <= 3; i++) {
+                let trailX = star.direction === "left"
+                    ? star.x + i * star.speed * 1.8
+                    : star.x - i * star.speed * 1.8;
+                let trailY = star.y;
+                bgCtx.beginPath();
+                bgCtx.arc(trailX, trailY, star.size * (1 - i * 0.3), 0, Math.PI * 2);
+                bgCtx.fill();
+            }
+        }
+    });
+
+    bgCtx.globalAlpha = 1;
+    requestAnimationFrame(animateBgStars);
+}
+animateBgStars();
+
+/* ---------------- LOADING STARFIELD & COMETS ---------------- */
+const loadCanvas = document.getElementById("loading-canvas");
+const loadCtx = loadCanvas.getContext("2d");
+let loadStars = [];
+let nebulae = [];
+
+function resizeLoad() {
+    loadCanvas.width = window.innerWidth;
+    loadCanvas.height = window.innerHeight;
+}
+resizeLoad();
+window.addEventListener("resize", () => {
+    resizeLoad();
+    loadStars = [];
+    nebulae = [];
+    createLoadStars();
+    createNebulae();
+});
+
+function createLoadStars() {
+    const count = 140;
+    for (let i = 0; i < count; i++) {
+        const isComet = Math.random() < 0.15;
+        loadStars.push({
+            x: Math.random() * loadCanvas.width,
+            y: Math.random() * loadCanvas.height,
+            speed: isComet ? (Math.random() * 4 + 2) : (Math.random() * 1.2 + 0.4),
+            size: isComet ? (Math.random() * 2 + 1.5) : (Math.random() * 1.6 + 0.5),
+            opacity: Math.random() * 0.8 + 0.2,
+            dirX: isComet ? (Math.random() < 0.5 ? -1 : 1) : 0,
+            dirY: isComet ? (Math.random() * 0.3 - 0.15) : 1,
+            comet: isComet,
+            twinkle: Math.random() * 0.03 - 0.015
+        });
+    }
+}
+
+function createNebulae() {
+    const count = 3;
+    for (let i = 0; i < count; i++) {
+        nebulae.push({
+            x: Math.random() * loadCanvas.width,
+            y: Math.random() * loadCanvas.height,
+            radius: Math.random() * 250 + 150,
+            alpha: Math.random() * 0.18 + 0.08
+        });
+    }
+}
+
+createLoadStars();
+createNebulae();
+
+function drawNebulae() {
+    nebulae.forEach(n => {
+        const gradient = loadCtx.createRadialGradient(
+            n.x, n.y, 0,
+            n.x, n.y, n.radius
+        );
+        gradient.addColorStop(0, `rgba(0, 231, 255, ${n.alpha})`);
+        gradient.addColorStop(0.4, `rgba(0, 119, 255, ${n.alpha * 0.5})`);
+        gradient.addColorStop(1, "rgba(0, 0, 0, 0)");
+
+        loadCtx.fillStyle = gradient;
+        loadCtx.beginPath();
+        loadCtx.arc(n.x, n.y, n.radius, 0, Math.PI * 2);
+        loadCtx.fill();
+    });
+}
+
+function animateLoadingSky() {
+    loadCtx.clearRect(0, 0, loadCanvas.width, loadCanvas.height);
+
+    // Soft background gradient
+    const bgGrad = loadCtx.createLinearGradient(0, 0, loadCanvas.width, loadCanvas.height);
+    bgGrad.addColorStop(0, "#020312");
+    bgGrad.addColorStop(1, "#000000");
+    loadCtx.fillStyle = bgGrad;
+    loadCtx.fillRect(0, 0, loadCanvas.width, loadCanvas.height);
+
+    // Nebulae
+    drawNebulae();
+
+    // Stars & comets
+    loadStars.forEach(star => {
+        star.x += star.dirX * star.speed;
+        star.y += star.dirY * star.speed;
+
+        // Wrap around edges
+        if (star.x < -20) star.x = loadCanvas.width + 20;
+        if (star.x > loadCanvas.width + 20) star.x = -20;
+        if (star.y > loadCanvas.height + 20) star.y = -20;
+
+        // Twinkle
+        star.opacity += star.twinkle;
+        if (star.opacity > 1) star.opacity = 1;
+        if (star.opacity < 0.2) star.opacity = 0.2;
+        star.twinkle = Math.random() * 0.04 - 0.02;
+
+        loadCtx.globalAlpha = star.opacity;
+        loadCtx.fillStyle = "white";
+        loadCtx.beginPath();
+        loadCtx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
+        loadCtx.fill();
+
+        if (star.comet) {
+            loadCtx.globalAlpha = star.opacity * 0.6;
+            for (let i = 1; i <= 6; i++) {
+                let trailX = star.x - star.dirX * star.speed * i * 1.7;
+                let trailY = star.y - star.dirY * star.speed * i * 1.7;
+                loadCtx.beginPath();
+                loadCtx.arc(trailX, trailY, star.size * (1 - i * 0.13), 0, Math.PI * 2);
+                loadCtx.fill();
+            }
+        }
+    });
+
+    loadCtx.globalAlpha = 1;
+    requestAnimationFrame(animateLoadingSky);
+}
+animateLoadingSky();
+</script>
+
+</body>
+</html>

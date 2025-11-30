@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quantum Lab – File Encryption</title>
+
+    <!-- GOOGLE FONTS -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+
+    <style>
+/* -------------------------------------------------- */
+/* GLOBAL RESET */
+/* -------------------------------------------------- */
+*{margin:0;padding:0;box-sizing:border-box;}
+
+body{
+    font-family:'Poppins',sans-serif;
+    background:black;
+    color:white;
+    overflow-x:hidden;
+}
+
+/* -------------------------------------------------- */
+/* MAIN STARFIELD */
+/* -------------------------------------------------- */
+#star-canvas{
+    position:fixed;
+    top:0;left:0;
+    width:100%;height:100%;
+    z-index:-1;
+}
+
+/* -------------------------------------------------- */
+/* LOADING SCREEN (NEBULA + COMETS) */
+/* -------------------------------------------------- */
+#loading-screen{
+    position:fixed;
+    top:0;left:0;
+    width:100%;height:100%;
+    z-index:9999;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:black;
+    overflow:hidden;
+}
+
+#loading-canvas{
+    position:absolute;
+    top:0;left:0;
+    width:100%;height:100%;
+    z-index:0;
+}
+
+.loading-content{
+    z-index:5;
+    text-align:center;
+}
+
+/* Centered glowing flicker logo */
+#loading-logo{
+    width:160px;
+    height:160px;
+    background:url('/static/logo.png');
+    background-size:contain;
+    background-repeat:no-repeat;
+    margin:auto;
+    animation:pulse 2s infinite, flicker 0.1s infinite;
+}
+
+@keyframes pulse{
+    0%{transform:scale(1);opacity:0.7;}
+    50%{transform:scale(1.15);opacity:1;}
+    100%{transform:scale(1);opacity:0.7;}
+}
+
+@keyframes flicker{
+    0%,100%{opacity:1;}
+    50%{opacity:0.4;}
+}
+
+#loading-message{
+    margin-top:15px;
+    color:#00eaff;
+    font-size:1.2rem;
+    animation:flicker 0.2s infinite;
+}
+
+/* Loading Bar */
+.loading-bar{
+    width:300px;
+    height:8px;
+    background:#222;
+    overflow:hidden;
+    border-radius:8px;
+    margin:20px auto 0 auto;
+}
+
+.loading-progress{
+    width:0%;
+    height:100%;
+    background:linear-gradient(90deg,#00eaff,#0097ff);
+    animation:loading 3s linear forwards;
+}
+
+@keyframes loading{
+    0%{width:0;}
+    100%{width:100%;}
+}
+
+/* -------------------------------------------------- */
+/* HEADER */
+/* -------------------------------------------------- */
+header{text-align:center;padding:20px;}
+header img{width:80px;height:80px;}
+
+/* -------------------------------------------------- */
+/* MAIN FORM CARD */
+/* -------------------------------------------------- */
+.content-card{
+    background:rgba(255,255,255,0.06);
+    border:1px solid rgba(0,255,255,0.25);
+    max-width:800px;
+    margin:120px auto 40px auto;
+    padding:40px;
+    border-radius:15px;
+    backdrop-filter:blur(8px);
+    text-align:center;
+    transition:0.3s;
+}
+.content-card:hover{
+    box-shadow:0 0 25px #00eaff;
+}
+
+.content-card h1{
+    font-family:'Orbitron';
+    color:#00eaff;
+    font-size:2.4rem;
+    animation:glow 2.5s infinite alternate;
+}
+
+@keyframes glow{
+    0%{text-shadow:0 0 10px #00eaff;}
+    100%{text-shadow:0 0 25px #00eaff;}
+}
+
+.content-card h2{
+    margin-top:20px;
+    margin-bottom:15px;
+    font-size:1.7rem;
+}
+
+.content-card input,
+.content-card button{
+    width:100%;
+    padding:12px;
+    border-radius:8px;
+    border:none;
+    margin-bottom:20px;
+}
+
+.content-card input{
+    background:rgba(255,255,255,0.1);
+    color:white;
+    border:1px solid rgba(0,255,255,0.3);
+}
+.content-card input:focus{
+    outline:none;
+    border-color:#00eaff;
+    box-shadow:0 0 10px #00eaff;
+}
+
+.content-card button{
+    background:#00eaff;
+    color:black;
+    font-weight:700;
+    cursor:pointer;
+    transition:0.2s;
+}
+.content-card button:hover{
+    background:#0097ff;
+}
+
+/* -------------------------------------------------- */
+/* RESPONSIVE */
+/* -------------------------------------------------- */
+
+@media(max-width:480px){
+    header img{width:55px;height:55px;}
+    .content-card{padding:20px;margin-top:100px;}
+    .content-card h1{font-size:1.8rem;}
+    #loading-logo{width:110px;height:110px;}
+}
+    </style>
+</head>
+
+<body>
+
+<!-- BACKGROUND STARFIELD -->
+<canvas id="star-canvas"></canvas>
+
+<!-- LOADING SCREEN -->
+<div id="loading-screen">
+    <canvas id="loading-canvas"></canvas>
+    <div class="loading-content">
+        <div id="loading-logo"></div>
+        <p id="loading-message">Entering Quantum Lab...</p>
+        <div class="loading-bar"><div class="loading-progress"></div></div>
+    </div>
+</div>
+
+<!-- HEADER -->
+<header>
+    <img src="/static/logo.png" alt="Quantum Lab Logo">
+</header>
+
+<!-- MAIN CONTENT -->
+<section>
+    <div class="content-card">
+        <h1>File Encryption / Decryption</h1>
+
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                <ul class="flash">
+                {% for m in messages %}
+                    <li>{{ m }}</li>
+                {% endfor %}
+                </ul>
+            {% endif %}
+        {% endwith %}
+
+        <h2>Encrypt File</h2>
+        <form method="post" enctype="multipart/form-data">
+            <input type="hidden" name="action" value="encrypt">
+
+            <label>Choose File:</label>
+            <input type="file" name="file" required>
+
+            <label>Password:</label>
+            <input type="password" name="password" required>
+
+            <button type="submit">Encrypt File</button>
+        </form>
+    </div>
+</section>
+
+<!-- SCRIPT -->
+<script>
+/* ---------------- LOADING MESSAGES ---------------- */
+const messages=[
+"Entering Quantum Lab...",
+"Initializing Quantum Engine...",
+"Preparing Crypto Modules...",
+"Loading Encryption System...",
+"Stabilizing Secure Network..."
+];
+
+let index=0;
+setInterval(()=>{
+    document.getElementById("loading-message").textContent=messages[index];
+    index=(index+1)%messages.length;
+},600);
+
+/* ---------------- REMOVE LOADING ---------------- */
+setTimeout(()=>{
+    const ls=document.getElementById("loading-screen");
+    ls.style.transition="0.9s";
+    ls.style.opacity="0";
+    setTimeout(()=>ls.style.display="none",1000);
+},3300);
+
+/* ===================================================== */
+/* MAIN STARFIELD (same as index page) */
+/* ===================================================== */
+const canvas=document.getElementById("star-canvas");
+const ctx=canvas.getContext("2d");
+
+function resizeBG(){
+    canvas.width=innerWidth;
+    canvas.height=innerHeight;
+}
+resizeBG();
+onresize=resizeBG;
+
+let stars=[];
+function createStars(){
+    stars=[];
+    for(let i=0;i<220;i++){
+        let dir="down";
+        let r=Math.random();
+        if(r<0.1)dir="left";
+        else if(r<0.2)dir="right";
+
+        stars.push({
+            x:Math.random()*innerWidth,
+            y:Math.random()*innerHeight,
+            speed:Math.random()*1.2+0.3,
+            size:Math.random()*2+0.4,
+            opacity:Math.random()*0.8+0.2,
+            dir,
+            tw:Math.random()*0.03-0.015
+        });
+    }
+}
+createStars();
+
+function animateStars(){
+    ctx.clearRect(0,0,innerWidth,innerHeight);
+
+    stars.forEach(s=>{
+        if(s.dir==="down")s.y+=s.speed;
+        if(s.dir==="left")s.x-=s.speed;
+        if(s.dir==="right")s.x+=s.speed;
+
+        if(s.y>innerHeight)s.y=0;
+        if(s.x>innerWidth)s.x=0;
+        if(s.x<0)s.x=innerWidth;
+
+        s.opacity+=s.tw;
+        if(s.opacity>1)s.opacity=1;
+        if(s.opacity<0.2)s.opacity=0.2;
+
+        ctx.globalAlpha=s.opacity;
+        ctx.fillStyle="white";
+        ctx.beginPath();
+        ctx.arc(s.x,s.y,s.size,0,Math.PI*2);
+        ctx.fill();
+
+        if(s.dir!=="down"&&s.size>1.4){
+            ctx.globalAlpha=s.opacity*0.5;
+            for(let i=1;i<=4;i++){
+                let tx=s.dir==="left"?s.x+i*s.speed*2:s.x-i*s.speed*2;
+                ctx.beginPath();
+                ctx.arc(tx,s.y,s.size*(1-i*0.25),0,Math.PI*2);
+                ctx.fill();
+            }
+        }
+    });
+
+    requestAnimationFrame(animateStars);
+}
+animateStars();
+
+
+/* ===================================================== */
+/* LOADING SKY (NEBULA + FAST COMETS) */
+/* ===================================================== */
+const lc=document.getElementById("loading-canvas");
+const lctx=lc.getContext("2d");
+
+function resizeLoad(){
+    lc.width=innerWidth;
+    lc.height=innerHeight;
+}
+resizeLoad();
+
+let lstars=[];
+let nebulas=[];
+
+function createLoadSky(){
+    lstars=[];
+    nebulas=[];
+
+    for(let i=0;i<120;i++){
+        let comet=Math.random()<0.15;
+        lstars.push({
+            x:Math.random()*innerWidth,
+            y:Math.random()*innerHeight,
+            speed:comet?(Math.random()*4+2):(Math.random()*1+0.4),
+            size:comet?(Math.random()*2+1.4):(Math.random()*1.5+0.3),
+            dx:comet?(Math.random()<0.5?-1:1):0,
+            dy:comet?(Math.random()*0.3-0.15):1,
+            opacity:Math.random()*0.8+0.2,
+            tw:Math.random()*0.03-0.015,
+            comet
+        });
+    }
+
+    for(let i=0;i<3;i++){
+        nebulas.push({
+            x:Math.random()*innerWidth,
+            y:Math.random()*innerHeight,
+            r:Math.random()*250+150,
+            a:Math.random()*0.15+0.06
+        });
+    }
+}
+createLoadSky();
+
+function drawNebulas(){
+    nebulas.forEach(n=>{
+        let g=lctx.createRadialGradient(n.x,n.y,0,n.x,n.y,n.r);
+        g.addColorStop(0,`rgba(0,230,255,${n.a})`);
+        g.addColorStop(0.5,`rgba(0,120,255,${n.a*0.5})`);
+        g.addColorStop(1,'rgba(0,0,0,0)');
+        lctx.fillStyle=g;
+        lctx.beginPath();
+        lctx.arc(n.x,n.y,n.r,0,Math.PI*2);
+        lctx.fill();
+    });
+}
+
+function animateLoad(){
+    lctx.clearRect(0,0,innerWidth,innerHeight);
+
+    let bg=lctx.createLinearGradient(0,0,innerWidth,innerHeight);
+    bg.addColorStop(0,"#020312");
+    bg.addColorStop(1,"#000");
+    lctx.fillStyle=bg;
+    lctx.fillRect(0,0,innerWidth,innerHeight);
+
+    drawNebulas();
+
+    lstars.forEach(s=>{
+        s.x+=s.dx*s.speed;
+        s.y+=s.dy*s.speed;
+
+        if(s.x<-50)s.x=innerWidth+40;
+        if(s.x>innerWidth+50)s.x=-40;
+        if(s.y>innerHeight+50)s.y=-40;
+
+        s.opacity+=s.tw;
+        if(s.opacity>1)s.opacity=1;
+        if(s.opacity<0.2)s.opacity=0.2;
+
+        lctx.globalAlpha=s.opacity;
+        lctx.beginPath();
+        lctx.arc(s.x,s.y,s.size,0,Math.PI*2);
+        lctx.fillStyle="white";
+        lctx.fill();
+
+        if(s.comet){
+            lctx.globalAlpha=s.opacity*0.6;
+            for(let i=1;i<=6;i++){
+                let tx=s.x-s.dx*s.speed*i*1.5;
+                let ty=s.y-s.dy*s.speed*i*1.5;
+                lctx.beginPath();
+                lctx.arc(tx,ty,s.size*(1-i*0.15),0,Math.PI*2);
+                lctx.fill();
+            }
+        }
+    });
+
+    requestAnimationFrame(animateLoad);
+}
+animateLoad();
+</script>
+
+</body>
+</html>
