@@ -1,2 +1,7 @@
-.github/instructions/kluster-code-verify.instructions.md
-.kluster
+venv/
+__pycache__/
+*.pyc
+instance/
+.env
+.env.local
+uploads/

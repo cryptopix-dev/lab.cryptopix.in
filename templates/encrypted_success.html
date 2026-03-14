@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Encryption Lab - cryptopix</title>
+
+    <!-- GOOGLE FONTS -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+
+    <!-- PARTICLE BACKGROUND -->
+    <link rel="stylesheet" href="/static/style.css" />
+    <script src="/static/jquery-1.11.1.min.js"></script>
+    <script src="/static/jquery.particleground.min.js"></script>
+    <script src="/static/demo.js"></script>
+
+    <style>
+        /* ---------------- GLOBAL RESET ---------------- */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: white;
+            color: #2544E3;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            color: #2544E3;
+        }
+
+        /* ---------------- LOADING SCREEN (NEBULA + COMETS) ---------------- */
+        #loading-screen{
+            position:fixed;
+            top:0;left:0;
+            width:100%;height:100%;
+            z-index:9999;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            background:white;
+            overflow:hidden;
+        }
+
+        #loading-canvas{
+            position:absolute;
+            top:0;left:0;
+            width:100%;height:100%;
+            z-index:0;
+        }
+
+        .loading-content{
+            z-index:5;
+            text-align:center;
+        }
+
+        #loading-logo{
+            width:160px;
+            height:160px;
+            background:url('/static/logo.png');
+            background-size:contain;
+            background-repeat:no-repeat;
+            margin:auto;
+            animation:pulse 2s infinite, flicker 0.1s infinite;
+        }
+
+        @keyframes pulse{
+            0%{transform:scale(1);opacity:0.7;}
+            50%{transform:scale(1.15);opacity:1;}
+            100%{transform:scale(1);opacity:0.7;}
+        }
+
+        @keyframes flicker{
+            0%,100%{opacity:1;}
+            50%{opacity:0.4;}
+        }
+
+        #loading-message{
+            margin-top:15px;
+            color:#2544E3;
+            font-size:1.2rem;
+            animation:flicker 0.2s infinite;
+        }
+
+        .loading-bar{
+            width:300px;
+            height:8px;
+            background:#ddd;
+            overflow:hidden;
+            border-radius:8px;
+            margin:20px auto 0 auto;
+        }
+
+        .loading-progress{
+            width:0%;
+            height:100%;
+            background:linear-gradient(90deg,#2544E3,#2544E3);
+            animation:loading 3s linear forwards;
+        }
+
+        @keyframes loading{
+            0%{width:0;}
+            100%{width:100%;}
+        }
+
+        /* ---------------- PARTICLE BACKGROUND ---------------- */
+        #particles{
+            position:fixed;
+            top:0;left:0;
+            width:100%;height:100%;
+            z-index:-3;
+            background:white;
+        }
+
+        /* Particleground canvas */
+        #particles .pg-canvas{
+            position:absolute;
+            top:0;left:0;
+            width:100%;height:100%;
+            z-index:1;
+        }
+
+        /* ---------------- STARFIELD BACKGROUND ---------------- */
+        #star-canvas {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: -2;
+            background: white;
+        }
+
+        /* ---------------- HEADER ---------------- */
+        header {
+            padding: 20px;
+            text-align: center;
+        }
+
+        header img {
+            width: 80px;
+            height: 80px;
+        }
+
+        /* ---------------- CONTENT CARD ---------------- */
+        .content-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(0, 255, 255, 0.2);
+            backdrop-filter: blur(8px);
+            border-radius: 15px;
+            width: auto;
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 40px;
+            text-align: center;
+            animation: fadeIn 1.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .content-card h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.6rem;
+            color: #2544E3;
+            margin-bottom: 20px;
+        }
+
+        .content-card p {
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            opacity: 0.85;
+        }
+
+        .content-card a {
+            display: inline-block;
+            background: #2544E3;
+            color: white;
+            padding: 12px 26px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-weight: 700;
+            margin: 10px;
+            transition: 0.2s;
+            text-align: center;
+        }
+
+        .content-card a:hover {
+            background: #2544E3;
+        }
+
+        .content-card img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        /* ---------------- MEDIA QUERIES ---------------- */
+        @media (max-width: 480px) {
+            header img { width: 55px; height: 55px; }
+            .content-card { padding: 22px; }
+            .content-card h1 { font-size: 1.8rem; }
+            .content-card p { font-size: 1rem; }
+            .content-card a { padding: 10px 18px; font-size: 0.9rem; }
+            .loading-bar { width: 85%; }
+            #loading-logo { width: 110px; height: 110px; }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- STARFIELD -->
+<canvas id="star-canvas"></canvas>
+
+<!-- PARTICLE BACKGROUND -->
+<div id="particles"></div>
+
+<!-- LOADING SCREEN -->
+<div id="loading-screen">
+    <canvas id="loading-canvas"></canvas>
+    <div class="loading-content">
+        <div id="loading-logo"></div>
+        <p id="loading-message">Entering Quantum Lab...</p>
+        <div class="loading-bar"><div class="loading-progress"></div></div>
+    </div>
+</div>
+
+<!-- HEADER -->
+<header>
+    <img src="/static/logo.png" alt="Quantum Lab Logo">
+</header>
+
+<!-- MAIN CONTENT -->
+<section>
+    <div class="content-card">
+        <h1>Your Encrypted Data</h1>
+        <p>Encryption successful! Creating your personalized card...</p>
+
+        <img src="/encrypted_image/{{ uuid }}?t={{ current_timestamp }}" alt="Encrypted Card">
+
+        <a href="{{ url_for('download_encrypted', uuid=uuid) }}">Download Encrypted File</a>
+        <a href="{{ url_for('decryption_page') }}">Decrypt</a>
+        <a href="{{ url_for('index') }}">Back to Home</a>
+    </div>
+</section>
+
+<script>
+/* ---------------- LOADING MESSAGES ---------------- */
+const messages=[
+"Entering Quantum Lab...",
+"Initializing Quantum Engine...",
+"Preparing Crypto Modules...",
+"Loading Encryption System...",
+"Stabilizing Secure Network..."
+];
+
+let index=0;
+setInterval(()=>{
+    document.getElementById("loading-message").textContent=messages[index];
+    index=(index+1)%messages.length;
+},600);
+
+/* ---------------- REMOVE LOADING ---------------- */
+setTimeout(()=>{
+    const ls=document.getElementById("loading-screen");
+    ls.style.transition="0.9s";
+    ls.style.opacity="0";
+    setTimeout(()=>ls.style.display="none",1000);
+},3300);
+
+/* STARFIELD */
+const canvas = document.getElementById("star-canvas");
+const ctx = canvas.getContext("2d");
+
+function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+}
+resize();
+window.onresize = resize;
+
+let stars = [];
+function initStars() {
+    stars = [];
+    for (let i = 0; i < 200; i++) {
+        let dir = "down";
+        if (Math.random() < 0.1) dir = "left";
+        else if (Math.random() < 0.1) dir = "right";
+
+        stars.push({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            speed: Math.random() * 1.1 + 0.3,
+            size: Math.random() * 2 + 0.5,
+            opacity: Math.random() * 0.8 + 0.2,
+            direction: dir,
+            twinkle: Math.random() * 0.03 - 0.015
+        });
+    }
+}
+initStars();
+
+function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    stars.forEach(star => {
+        if (star.direction === "down") {
+            star.y += star.speed;
+            if (star.y > canvas.height) star.y = 0;
+        } else if (star.direction === "left") {
+            star.x -= star.speed;
+            if (star.x < 0) star.x = canvas.width;
+        } else {
+            star.x += star.speed;
+            if (star.x > canvas.width) star.x = 0;
+        }
+
+        star.opacity += star.twinkle;
+        if (star.opacity > 1) star.opacity = 1;
+        if (star.opacity < 0.1) star.opacity = 0.1;
+
+        ctx.globalAlpha = star.opacity;
+        ctx.fillStyle = "#2544E3";
+        ctx.beginPath();
+        ctx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (star.size > 1.4 && star.direction !== "down") {
+            ctx.globalAlpha = star.opacity * 0.5;
+            ctx.fillStyle = "#2544E3";
+            for (let t = 1; t <= 3; t++) {
+                let tx = star.direction === "left" ? star.x + t * star.speed : star.x - t * star.speed;
+                ctx.beginPath();
+                ctx.arc(tx, star.y, star.size * (1 - t * 0.3), 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+    });
+
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(animate);
+}
+animate();
+const img = document.querySelector('img[alt="Encrypted Card"]');
+setInterval(() => {
+    const baseSrc = img.src.split('?')[0];
+    img.src = baseSrc + '?t=' + Date.now();
+}, 2500);
+
+setTimeout(() => {
+    const messageP = document.querySelector('.content-card p');
+    messageP.textContent = "Encryption successful! Here is your first quantum encryption memory.";
+}, 5000);
+
+/* ===================================================== */
+/* LOADING SKY (NEBULA + FAST COMETS) */
+/* ===================================================== */
+const lc=document.getElementById("loading-canvas");
+const lctx=lc.getContext("2d");
+
+function resizeLoad(){
+    lc.width=innerWidth;
+    lc.height=innerHeight;
+}
+resizeLoad();
+
+let lstars=[];
+let nebulas=[];
+
+function createLoadSky(){
+    lstars=[];
+    nebulas=[];
+
+    for(let i=0;i<120;i++){
+        let comet=Math.random()<0.15;
+        lstars.push({
+            x:Math.random()*innerWidth,
+            y:Math.random()*innerHeight,
+            speed:comet?(Math.random()*4+2):(Math.random()*1+0.4),
+            size:comet?(Math.random()*2+1.4):(Math.random()*1.5+0.3),
+            dx:comet?(Math.random()<0.5?-1:1):0,
+            dy:comet?(Math.random()*0.3-0.15):1,
+            opacity:Math.random()*0.8+0.2,
+            tw:Math.random()*0.03-0.015,
+            comet
+        });
+    }
+
+    for(let i=0;i<3;i++){
+        nebulas.push({
+            x:Math.random()*innerWidth,
+            y:Math.random()*innerHeight,
+            r:Math.random()*250+150,
+            a:Math.random()*0.15+0.06
+        });
+    }
+}
+createLoadSky();
+
+function drawNebulas(){
+    nebulas.forEach(n=>{
+        let g=lctx.createRadialGradient(n.x,n.y,0,n.x,n.y,n.r);
+        g.addColorStop(0,`rgba(37,68,227,${n.a})`);
+        g.addColorStop(0.5,`rgba(37,68,227,${n.a*0.5})`);
+        g.addColorStop(1,'rgba(255,255,255,0)');
+        lctx.fillStyle=g;
+        lctx.beginPath();
+        lctx.arc(n.x,n.y,n.r,0,Math.PI*2);
+        lctx.fill();
+    });
+}
+
+function animateLoad(){
+    lctx.clearRect(0,0,innerWidth,innerHeight);
+
+    let bg=lctx.createLinearGradient(0,0,innerWidth,innerHeight);
+    bg.addColorStop(0,"white");
+    bg.addColorStop(1,"#2544E3");
+    lctx.fillStyle=bg;
+    lctx.fillRect(0,0,innerWidth,innerHeight);
+
+    drawNebulas();
+
+    lstars.forEach(s=>{
+        s.x+=s.dx*s.speed;
+        s.y+=s.dy*s.speed;
+
+        if(s.x<-50)s.x=innerWidth+40;
+        if(s.x>innerWidth+50)s.x=-40;
+        if(s.y>innerHeight+50)s.y=-40;
+
+        s.opacity+=s.tw;
+        if(s.opacity>1)s.opacity=1;
+        if(s.opacity<0.2)s.opacity=0.2;
+
+        lctx.globalAlpha=s.opacity;
+        lctx.beginPath();
+        lctx.arc(s.x,s.y,s.size,0,Math.PI*2);
+        lctx.fillStyle="#2544E3";
+        lctx.fill();
+
+        if(s.comet){
+            lctx.globalAlpha=s.opacity*0.6;
+            lctx.fillStyle="#2544E3";
+            for(let i=1;i<=6;i++){
+                let tx=s.x-s.dx*s.speed*i*1.5;
+                let ty=s.y-s.dy*s.speed*i*1.5;
+                lctx.beginPath();
+                lctx.arc(tx,ty,s.size*(1-i*0.15),0,Math.PI*2);
+                lctx.fill();
+            }
+        }
+    });
+
+    requestAnimationFrame(animateLoad);
+}
+animateLoad();
+</script>
+
+</body>
+</html>

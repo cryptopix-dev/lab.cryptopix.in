@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Encryption Lab - cryptopix</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: "Poppins", sans-serif;
+            margin: 0;
+            background: white; /* WHITE BACKGROUND */
+            color: #2544E3;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* REGISTER FORM */
+        .register-form {
+            background: rgba(255, 255, 255, 0.35);
+            border: 1px solid rgba(37, 68, 227, 0.25);
+            backdrop-filter: blur(14px);
+            padding: 40px;
+            border-radius: 20px;
+            width: 350px;
+            max-width: 90%;
+            text-align: center;
+            z-index: 10;
+            animation: fadeIn 1s ease;
+        }
+
+        h1 {
+            font-family: "Orbitron";
+            color: #2544E3;
+        }
+
+        .register-form input {
+            width: 100%;
+            padding: 12px;
+            margin: 12px 0;
+            border: 1px solid rgba(37, 68, 227, 0.25);
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            color: #2544E3;
+            font-size: 1rem;
+        }
+
+        .register-form button {
+            width: 100%;
+            padding: 14px;
+            background: #2544E3;
+            border: none;
+            color: white;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.25s;
+        }
+
+        .register-form button:hover {
+            background: #1935c7;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ALL BACKGROUND CANVASES */
+        #star-canvas, #loading-canvas, #c {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        #star-canvas { z-index: -2; }
+        #c { z-index: -1; }  /* Quantum nodes */
+        #particles { z-index: -3; }
+
+        /* LOADING SCREEN */
+        #loading-screen {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            z-index: 9999;
+            transition: opacity 1s ease;
+        }
+
+        #loading-logo {
+            width: 140px;
+            height: 140px;
+            background: url('/static/logo.png');
+            background-size: contain;
+            animation: pulse 2s infinite, flicker 0.2s infinite;
+        }
+
+        @keyframes pulse {
+            0%   { transform: scale(1); opacity: 0.7; }
+            50%  { transform: scale(1.15); opacity: 1; }
+            100% { transform: scale(1); opacity: 0.7; }
+        }
+
+        @keyframes flicker {
+            0%,100% { opacity: 1; }
+            50%     { opacity: 0.5; }
+        }
+
+        .loading-bar {
+            width: 260px;
+            height: 8px;
+            border-radius: 8px;
+            background: #ddd;
+            margin-top: 20px;
+            overflow: hidden;
+        }
+
+        .loading-progress {
+            width: 0%;
+            height: 100%;
+            background: #2544E3;
+            animation: load 3s linear forwards;
+        }
+
+        @keyframes load {
+            from { width: 0; }
+            to { width: 100%; }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- BACKGROUND LAYERS -->
+<canvas id="star-canvas"></canvas>
+<canvas id="c"></canvas>
+
+<!-- LOADING SCREEN -->
+<div id="loading-screen">
+    <canvas id="loading-canvas"></canvas>
+    <div id="loading-logo"></div>
+    <p id="loading-message">Entering Encryption Lab...</p>
+    <div class="loading-bar"><div class="loading-progress"></div></div>
+</div>
+
+<!-- REGISTER BOX -->
+<div class="register-form">
+    <h1>Join the Encryption Lab</h1>
+    <p>Please Submit details to continue</p>
+
+    <form method="post">
+        <input type="text" name="name" placeholder="Your Name" required />
+        <input type="email" name="email" placeholder="Your Email" required />
+        <button type="submit">Submit</button>
+    </form>
+</div>
+
+
+<!-- JS SCRIPTS -->
+<script>
+/* LOADING SCREEN */
+const msgs = [
+    "Entering Quantum Lab...",
+    "Initializing Quantum Engine...",
+    "Preparing Nodes...",
+    "Syncing Encrypted Layer...",
+    "Booting Quantum Core..."
+];
+let idx = 0;
+setInterval(() => {
+    document.getElementById("loading-message").textContent = msgs[idx];
+    idx = (idx + 1) % msgs.length;
+}, 600);
+
+setTimeout(() => {
+    let ls = document.getElementById("loading-screen");
+    ls.style.opacity = 0;
+    setTimeout(() => ls.remove(), 1000);
+}, 3300);
+</script>
+
+
+<!-- STARFIELD BACKGROUND -->
+<script>
+const starCanvas = document.getElementById("star-canvas");
+const sCtx = starCanvas.getContext("2d");
+
+function resizeStar() {
+    starCanvas.width = innerWidth;
+    starCanvas.height = innerHeight;
+}
+resizeStar();
+window.onresize = resizeStar;
+
+let stars = [];
+for (let i = 0; i < 200; i++) {
+    stars.push({
+        x: Math.random() * innerWidth,
+        y: Math.random() * innerHeight,
+        speed: Math.random() * 1.1 + 0.4,
+        size: Math.random() * 2 + 0.5
+    });
+}
+
+function starAnim() {
+    sCtx.clearRect(0, 0, innerWidth, innerHeight);
+    stars.forEach(s => {
+        s.y += s.speed;
+        if (s.y > innerHeight) s.y = 0;
+        sCtx.fillStyle = "#2544E3";
+        sCtx.beginPath();
+        sCtx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+        sCtx.fill();
+    });
+    requestAnimationFrame(starAnim);
+}
+starAnim();
+</script>
+
+
+<!-- QUANTUM NODE NETWORK (Your Code) -->
+<script>
+/* Entire code you provided — optimized to work smoothly */
+var c = document.getElementById("c"),
+    ctx = c.getContext("2d"),
+    w = c.width = window.innerWidth,
+    h = c.height = window.innerHeight;
+
+/* Colors tuning for WHITE background and BLUE lines */
+var opts = {
+    range: 200,
+    baseConnections: 3,
+    addedConnections: 5,
+    baseSize: 5,
+    minSize: 1,
+    dataToConnectionSize: .4,
+    sizeMultiplier: .7,
+    allowedDist: 40,
+    baseDist: 40,
+    addedDist: 30,
+    connectionAttempts: 100,
+    dataToConnections: 1,
+    baseSpeed: .04,
+    addedSpeed: .05,
+    baseGlowSpeed: .4,
+    addedGlowSpeed: .4,
+    rotVelX: .003,
+    rotVelY: .002,
+    repaintColor: "rgba(255,255,255,0.4)", /* WHITE */
+    connectionColor: "#2544E3", /* BLUE */
+    rootColor: "#2544E3",
+    endColor: "#2544E3",
+    dataColor: "#2544E3",
+    wireframeWidth: .1,
+    wireframeColor: "#b0c4ff",
+    depth: 250,
+    focalLength: 250,
+    vanishPoint: { x: w/2, y: h/2 }
+};
+
+/* Your full JavaScript node animation logic */
+var squareRange = opts.range * opts.range,
+    squareAllowed = opts.allowedDist * opts.allowedDist,
+    mostDistant = opts.depth + opts.range,
+    sinX = 0,
+    sinY = 0,
+    cosX = 0,
+    cosY = 0,
+    connections = [],
+    toDevelop = [],
+    data = [],
+    all = [],
+    tick = 0,
+    animating = false,
+    Tau = Math.PI * 2;
+
+/* Initialize */
+ctx.fillStyle = "white";
+ctx.fillRect(0,0,w,h);
+setTimeout(init, 4);
+
+function init() {
+    connections = [];
+    data = [];
+    toDevelop = [];
+    all = [];
+
+    var root = new Connection(0,0,0, opts.baseSize);
+    root.step = Connection.rootStep;
+    connections.push(root);
+    all.push(root);
+    root.link();
+
+    while(toDevelop.length > 0) {
+        toDevelop[0].link();
+        toDevelop.shift();
+    }
+
+    if (!animating) {
+        animating = true;
+        anim();
+    }
+}
+
+function Connection(x, y, z, size) {
+    this.x = x; this.y = y; this.z = z;
+    this.size = size;
+    this.screen = {};
+    this.links = [];
+    this.isEnd = false;
+    this.glowSpeed = opts.baseGlowSpeed + opts.addedGlowSpeed * Math.random();
+}
+
+Connection.prototype.link = function() {
+    if (this.size < opts.minSize) return this.isEnd = true;
+
+    var links = [],
+        count = opts.baseConnections + Math.random()*opts.addedConnections |0,
+        attempt = opts.connectionAttempts,
+        pos = {};
+
+    while(links.length < count && --attempt > 0) {
+
+        var alpha = Math.random()*Math.PI,
+            beta = Math.random()*Tau,
+            len = opts.baseDist + opts.addedDist*Math.random(),
+            cosA = Math.cos(alpha),
+            sinA = Math.sin(alpha),
+            cosB = Math.cos(beta),
+            sinB = Math.sin(beta);
+
+        pos.x = this.x + len*cosA*sinB;
+        pos.y = this.y + len*sinA*sinB;
+        pos.z = this.z + len*cosB;
+
+        if (pos.x*pos.x + pos.y*pos.y + pos.z*pos.z < squareRange) {
+            let ok = true;
+            for (let c of connections)
+                if (squareDist(pos, c) < squareAllowed) ok = false;
+            if (ok) links.push({x:pos.x, y:pos.y, z:pos.z});
+        }
+    }
+
+    if (!links.length)
+        this.isEnd = true;
+    else {
+        for (let p of links) {
+            let c = new Connection(p.x, p.y, p.z, this.size*opts.sizeMultiplier);
+            connections.push(c);
+            all.push(c);
+            this.links.push(c);
+            toDevelop.push(c);
+        }
+    }
+};
+
+Connection.prototype.step = function(){
+    this.setScreen();
+    this.screen.color = opts.connectionColor;
+
+    for (let l of this.links) {
+        ctx.moveTo(this.screen.x, this.screen.y);
+        ctx.lineTo(l.screen.x, l.screen.y);
+    }
+};
+
+Connection.rootStep = function(){
+    this.setScreen();
+    this.screen.color = opts.rootColor;
+    for (let l of this.links) {
+        ctx.moveTo(this.screen.x, this.screen.y);
+        ctx.lineTo(l.screen.x, l.screen.y);
+    }
+};
+
+Connection.prototype.draw = function(){
+    ctx.fillStyle = this.screen.color;
+    ctx.beginPath();
+    ctx.arc(this.screen.x, this.screen.y, this.screen.scale*this.size, 0, Tau);
+    ctx.fill();
+};
+
+function Data(connection) {
+    this.speed = opts.baseSpeed + opts.addedSpeed*Math.random();
+    this.glowSpeed = opts.baseGlowSpeed + opts.addedGlowSpeed*Math.random();
+    this.setConnection(connection);
+}
+
+Data.prototype.reset = function() {
+    this.setConnection(connections[0]);
+};
+
+Data.prototype.step = function() {
+    this.proportion += this.speed;
+    if (this.proportion < 1) {
+        this.x = this.ox + this.dx*this.proportion;
+        this.y = this.oy + this.dy*this.proportion;
+        this.z = this.oz + this.dz*this.proportion;
+    } else {
+        this.setConnection(this.nextConnection);
+    }
+    this.setScreen();
+};
+
+Data.prototype.draw = function(){
+    ctx.strokeStyle = opts.dataColor;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(this.screen.lastX, this.screen.lastY);
+    ctx.lineTo(this.screen.x, this.screen.y);
+    ctx.stroke();
+};
+
+Data.prototype.setConnection = function(c){
+    if (c.isEnd) return this.reset();
+
+    this.connection = c;
+    let next = c.links[Math.random()*c.links.length|0];
+    this.nextConnection = next;
+
+    this.ox = c.x; this.oy = c.y; this.oz = c.z;
+    this.nx = next.x; this.ny = next.y; this.nz = next.z;
+
+    this.dx = this.nx - this.ox;
+    this.dy = this.ny - this.oy;
+    this.dz = this.nz - this.oz;
+
+    this.proportion = 0;
+};
+
+Connection.prototype.setScreen = Data.prototype.setScreen = function(){
+    var x = this.x,
+        y = this.y,
+        z = this.z;
+
+    // rotate X
+    let Y = y;
+    y = y*cosX - z*sinX;
+    z = z*cosX + Y*sinX;
+
+    // rotate Y
+    let Z = z;
+    z = z*cosY - x*sinY;
+    x = x*cosY + Z*sinY;
+
+    this.screen.z = z + opts.depth;
+    let scale = opts.focalLength / this.screen.z;
+
+    this.screen.scale = scale;
+    this.screen.x = opts.vanishPoint.x + x*scale;
+    this.screen.y = opts.vanishPoint.y + y*scale;
+
+    this.screen.lastX = this.screen.x;
+    this.screen.lastY = this.screen.y;
+};
+
+function squareDist(a, b) {
+    let dx = b.x - a.x,
+        dy = b.y - a.y,
+        dz = b.z - a.z;
+    return dx*dx + dy*dy + dz*dz;
+}
+
+function anim(){
+    requestAnimationFrame(anim);
+
+    ctx.fillStyle = "rgba(255,255,255,0.3)";
+    ctx.fillRect(0,0,w,h);
+
+    tick++;
+
+    cosX = Math.cos(tick*opts.rotVelX);
+    sinX = Math.sin(tick*opts.rotVelX);
+    cosY = Math.cos(tick*opts.rotVelY);
+    sinY = Math.sin(tick*opts.rotVelY);
+
+    if (data.length < connections.length * opts.dataToConnections) {
+        let d = new Data(connections[0]);
+        data.push(d);
+        all.push(d);
+    }
+
+    ctx.beginPath();
+    ctx.lineWidth = opts.wireframeWidth;
+    ctx.strokeStyle = opts.wireframeColor;
+
+    all.forEach(o => o.step());
+    ctx.stroke();
+
+    all.sort((a,b) => b.screen.z - a.screen.z);
+    all.forEach(o => o.draw());
+}
+
+window.addEventListener("resize", () => {
+    opts.vanishPoint.x = (w = c.width = window.innerWidth)/2;
+    opts.vanishPoint.y = (h = c.height = window.innerHeight)/2;
+});
+</script>
+
+</body>
+</html>

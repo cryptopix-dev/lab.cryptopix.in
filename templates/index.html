@@ -3,10 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Quantum Lab – Cryptopix</title>
+    <title>Post Quantum Encryption Lab - cryptopix</title>
 
     <!-- GOOGLE FONTS -->
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+
+    <!-- PARTICLE BACKGROUND -->
+    <link rel="stylesheet" href="/static/style.css" />
+    <script src="/static/jquery-1.11.1.min.js"></script>
+    <script src="/static/jquery.particleground.min.js"></script>
+    <script src="/static/demo.js"></script>
 
     <style>
 /* -------------------------------------------------- */
@@ -16,9 +22,32 @@
 
 body{
     font-family:'Poppins',sans-serif;
-    background:black;
-    color:white;
+    background:white;
+    color:#2544E3;
     overflow-x:hidden;
+}
+
+h1,h2,h3,h4,h5,h6{
+    color:#2544E3;
+}
+
+/* -------------------------------------------------- */
+/* PARTICLE BACKGROUND */
+/* -------------------------------------------------- */
+#particles{
+    position:fixed;
+    top:0;left:0;
+    width:100%;height:100%;
+    z-index:-3;
+    background:white;
+}
+
+/* Particleground canvas */
+#particles .pg-canvas{
+    position:absolute;
+    top:0;left:0;
+    width:100%;height:100%;
+    z-index:1;
 }
 
 /* -------------------------------------------------- */
@@ -28,23 +57,23 @@ body{
     position:fixed;
     top:0;left:0;
     width:100%;height:100%;
-    z-index:-1;
-    background:black;
+    z-index:-2;
+    background:white;
 }
 
 /* -------------------------------------------------- */
-/* LOADING SCREEN */
+/* LOADING SCREEN (NEBULA + COMETS) */
 /* -------------------------------------------------- */
 #loading-screen{
     position:fixed;
     top:0;left:0;
     width:100%;height:100%;
-    background:radial-gradient(circle,#050818,#000000);
     z-index:9999;
-    overflow:hidden;
     display:flex;
     align-items:center;
     justify-content:center;
+    background:white;
+    overflow:hidden;
 }
 
 #loading-canvas{
@@ -55,53 +84,51 @@ body{
 }
 
 .loading-content{
-    position:relative;
     z-index:5;
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    justify-content:center;
+    text-align:center;
 }
 
-/* Centered flickering logo */
 #loading-logo{
-    width:180px;
-    height:180px;
+    width:160px;
+    height:160px;
     background:url('/static/logo.png');
     background-size:contain;
     background-repeat:no-repeat;
-    animation:pulse 2.5s infinite, flicker 0.08s infinite;
+    margin:auto;
+    animation:pulse 2s infinite, flicker 0.1s infinite;
 }
 
 @keyframes pulse{
     0%{transform:scale(1);opacity:0.7;}
-    50%{transform:scale(1.18);opacity:1;}
+    50%{transform:scale(1.15);opacity:1;}
     100%{transform:scale(1);opacity:0.7;}
 }
 
 @keyframes flicker{
     0%,100%{opacity:1;}
-    50%{opacity:0.5;}
+    50%{opacity:0.4;}
 }
 
 #loading-message{
-    margin-top:20px;
-    color:#00eaff;
+    margin-top:15px;
+    color:#2544E3;
     font-size:1.2rem;
     animation:flicker 0.2s infinite;
 }
 
 .loading-bar{
-    width:300px;height:8px;
-    margin-top:25px;
-    background:#222;
-    border-radius:10px;
+    width:300px;
+    height:8px;
+    background:#ddd;
     overflow:hidden;
+    border-radius:8px;
+    margin:20px auto 0 auto;
 }
 
 .loading-progress{
-    width:0%;height:100%;
-    background:linear-gradient(90deg,#00eaff,#0088ff);
+    width:0%;
+    height:100%;
+    background:linear-gradient(90deg,#2544E3,#2544E3);
     animation:loading 3s linear forwards;
 }
 
@@ -123,12 +150,7 @@ header img{width:80px;height:80px;}
 .hero h1{
     font-family:'Orbitron';
     font-size:3.5rem;
-    color:#00eaff;
-    animation:glow 3s infinite alternate;
-}
-@keyframes glow{
-    0%{text-shadow:0 0 10px #00eaff;}
-    100%{text-shadow:0 0 25px #00eaff;}
+    color:#2544E3;
 }
 .hero p{font-size:1.3rem;margin-top:10px;}
 
@@ -153,7 +175,7 @@ header img{width:80px;height:80px;}
 .card{
     width:270px;
     background:rgba(255,255,255,0.1);
-    border:1px solid rgba(0,255,255,0.25);
+    border:1px solid rgba(37,68,227,0.25);
     backdrop-filter:blur(10px);
     margin:15px;
     border-radius:18px;
@@ -167,50 +189,10 @@ header img{width:80px;height:80px;}
     transition:0.35s;
 }
 
-/* Hologram scanline */
-.card::after{
-    content:"";
-    position:absolute;
-    top:-100%;
-    left:0;
-    width:100%;
-    height:100%;
-    background:linear-gradient(
-        to bottom,
-        transparent,
-        rgba(0,255,255,0.18),
-        transparent
-    );
-    animation:holoScan 3s infinite;
-    pointer-events:none; /* IMPORTANT FIX */
-}
-@keyframes holoScan{
-    0%{top:-100%;}
-    50%{top:100%;}
-    100%{top:-100%;}
-}
-
-/* Hologram glare */
-.card::before{
-    content:"";
-    position:absolute;
-    inset:0;
-    background:linear-gradient(135deg,
-        transparent 40%,
-        rgba(0,255,255,0.4),
-        transparent 60%
-    );
-    opacity:0;
-    transition:0.4s;
-    pointer-events:none; /* IMPORTANT FIX */
-}
+/* Hologram scanline removed */
 
 .card:hover{
     transform:translateY(-10px) scale(1.05) rotateX(4deg);
-    box-shadow:0 0 30px #00eaff;
-}
-.card:hover::before{
-    opacity:1;
 }
 
 /* BUTTON FIX: Always clickable */
@@ -218,19 +200,19 @@ header img{width:80px;height:80px;}
     display:block;
     width:100%;
     padding:12px 0;
-    background:#00eaff;
-    color:black;
+    background:#2544E3;
+    color:white;
     border-radius:8px;
     text-decoration:none;
     font-weight:bold;
     position:relative;
     z-index:5;
     transition:0.25s;
+    text-align:center;
 }
 .card a:hover{
     transform:translateY(-3px);
-    background:#0097ff;
-    box-shadow:0 0 15px #00eaff;
+    background:#2544E3;
 }
 
 /* -------------------------------------------------- */
@@ -243,9 +225,109 @@ header img{width:80px;height:80px;}
 footer{
     text-align:center;
     padding:20px;
-    background:rgba(255,255,255,0.05);
-    border-top:1px solid rgba(0,255,255,0.25);
+    background:white;
+    border-top:1px solid rgba(37,68,227,0.25);
 }
+
+/* -------------------------------------------------- */
+/* ANALYTICS */
+/* -------------------------------------------------- */
+.analytics{
+    text-align:center;
+    padding:60px 20px;
+}
+
+.analytics-stats{
+    display:flex;
+    justify-content:center;
+    flex-wrap:wrap;
+    gap:20px;
+    margin-bottom:40px;
+}
+
+.stat{
+    background:rgba(255,255,255,0.1);
+    border:1px solid rgba(37,68,227,0.25);
+    backdrop-filter:blur(10px);
+    padding:20px;
+    border-radius:10px;
+    min-width:150px;
+}
+
+.stat h3{
+    font-size:2rem;
+    color:#2544E3;
+    margin:0;
+}
+
+.stat p{
+    margin:5px 0 0;
+    opacity:0.8;
+}
+
+.scroll-container{
+    max-width:600px;
+    margin:0 auto;
+}
+
+.scroll-container h3{
+    margin-bottom:20px;
+    font-family:'Orbitron';
+}
+
+.scroll-view{
+    background:rgba(255,255,255,0.05);
+    border:1px solid rgba(37,68,227,0.25);
+    border-radius:10px;
+    height:200px;
+    overflow:hidden;
+    position:relative;
+}
+
+.scroll-view::before{
+    content:"";
+    position:absolute;
+    top:0;left:0;right:0;
+    height:20px;
+    background:linear-gradient(to bottom, rgba(255,255,255,0.9), transparent);
+    z-index:1;
+}
+
+.scroll-view::after{
+    content:"";
+    position:absolute;
+    bottom:0;left:0;right:0;
+    height:20px;
+    background:linear-gradient(to top, rgba(255,255,255,0.9), transparent);
+    z-index:1;
+}
+
+.scroll-content{
+    animation:scrollUp 20s linear infinite;
+}
+
+.scroll-item{
+    padding:10px 20px;
+    border-bottom:1px solid rgba(255,255,255,0.1);
+}
+
+@keyframes scrollUp{
+    0%{transform:translateY(0);}
+    100%{transform:translateY(-50%);}
+}
+
+/* -------------------------------------------------- */
+/* RESPONSIVE */
+/* -------------------------------------------------- */
+@media (max-width:768px){
+    .hero h1{font-size:2.5rem;}
+    .cards{flex-direction:column;align-items:center;}
+    .card{width:90%;max-width:300px;}
+    .analytics-stats{flex-direction:column;}
+    .stat{min-width:200px;}
+    .scroll-container{max-width:90%;}
+}
+
 /* -------------------------------------------------- */
 
     </style>
@@ -255,13 +337,16 @@ footer{
 <!-- MAIN STARFIELD -->
 <canvas id="star-canvas"></canvas>
 
+<!-- PARTICLE BACKGROUND -->
+<div id="particles"></div>
+
 <!-- LOADING SCREEN -->
 <div id="loading-screen">
     <canvas id="loading-canvas"></canvas>
 
     <div class="loading-content">
         <div id="loading-logo"></div>
-        <p id="loading-message">Entering Quantum Lab...</p>
+        <p id="loading-message">Entering Post Quantum Encryption Lab...</p>
         <div class="loading-bar"><div class="loading-progress"></div></div>
     </div>
 </div>
@@ -273,12 +358,12 @@ footer{
 
 <!-- HERO -->
 <section class="hero">
-    <h1>Welcome to the Quantum Lab</h1>
-    <p>The Quantum Universe of Cryptopix • Advanced Encryption Tools</p>
+    <h1>Cryptopix Quantum Encryption Lab</h1>
+    <p>The Quantum Encryption Universe of Cryptopix </p>
 </section>
 
 <!-- CARDS -->
-<h2 class="section-title">Quantum Tools</h2>
+<h2 class="section-title">Quantum Encryption Tools</h2>
 
 <div class="cards">
 
@@ -317,33 +402,120 @@ footer{
     </p>
 </section>
 
-<footer>
-    © 2025 Cryptopix Quantum Lab • All Rights Reserved
+<!-- ANALYTICS -->
+<section class="analytics">
+    <h2 class="section-title">Our Analytics</h2>
+    <div class="analytics-stats">
+        <div class="stat">
+            <h3>{{ total_visitors }}</h3>
+            <p>Total Visitors</p>
+        </div>
+        <div class="stat">
+            <h3>{{ total_encryptions }}</h3>
+            <p>Total Encryptions</p>
+        </div>
+        <div class="stat">
+            <h3>{{ avg_times.text }}ms</h3>
+            <p>Avg Text Encryption Time</p>
+        </div>
+        <div class="stat">
+            <h3>{{ avg_times.file }}ms</h3>
+            <p>Avg File Encryption Time</p>
+        </div>
+        <div class="stat">
+            <h3>{{ avg_times.audio }}ms</h3>
+            <p>Avg Audio Encryption Time</p>
+        </div>
+    </div>
+    <div class="scroll-container">
+        <h3>Recent Successful Operations</h3>
+        <div class="scroll-view">
+            <div class="scroll-content">
+                {% for enc, usr in recent_ops %}
+                <div class="scroll-item">
+                    {{usr.name }} successfully created  his first quantum card {{ enc.enc_type }} in {{ "%.2f"|format(enc.time_taken) }}ms
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<footer style="background:#ffffff; color:#2544e3; padding:30px 20px; font-family:'Poppins', sans-serif;">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap;">
+
+        <!-- LEFT: LOGO -->
+        <div style="flex:1; min-width:150px; text-align:left;">
+            <img src="../static/logo.png" alt="Cryptopix Logo" style="width:200px; height:200px;">
+        </div>
+
+        <!-- CENTER: FOOTER CONTENT -->
+        <div style="flex:2; min-width:250px; text-align:center;">
+
+            <div style="margin-bottom:10px; font-size:18px; font-weight:600; color:#2544e3;">
+                © 2025 Cryptopix Quantum Lab • All Rights Reserved
+            </div>
+        
+            <div style="margin:10px 0;">
+                <a href="https://cryptopix.in" target="_blank" style="color:#2544e3; text-decoration:none; font-size:16px;">
+                    🌐 Visit Our Company Website
+                </a>
+            </div>
+        
+            <div style="margin:10px 0;">
+                <a href="https://drive.google.com/file/d/1ZnIvlb5zhkhKHP-74iRIqAdVzvgSfEoO/view?usp=sharing"
+                   target="_blank" style="color:#2544e3; text-decoration:none; font-size:16px;">
+                    📄 Download Our Brochure
+                </a>
+            </div>
+        
+            <div style="margin:15px 0; font-size:16px; color:#2544e3;">
+                <strong>Contact Us:</strong><br>
+                <a href="mailto:support@cryptopix.in" style="color:#2544e3; text-decoration:none;">
+                    support@cryptopix.in
+                </a><br>
+                <a href="tel:+917723010712" style="color:#2544e3; text-decoration:none;">
+                    +91 77230 10712
+                </a>
+            </div>
+        
+            <div style="font-size:15px; opacity:0.8; color:#2544e3;">
+                Visakhapatnam, Andhra Pradesh, India
+            </div>
+
+        </div>
+
+        <!-- RIGHT: QR CODE -->
+        <div style="flex:1; min-width:150px; text-align:right;">
+            <img src="../static/brochure.png" alt="QR Code" style="width:200px;">
+        </div>
+
+    </div>
 </footer>
 
 <!-- SCRIPTS -->
 <script>
-/* ---------------- LOADING TEXT ROTATION ---------------- */
+/* ---------------- LOADING MESSAGES ---------------- */
 const messages=[
 "Entering Quantum Lab...",
-"Initializing Quantum Nodes...",
-"Charging Encryption Cores...",
-"Stabilizing Secure Data...",
-"Launching Cryptopix Systems..."
+"Initializing Quantum Engine...",
+"Preparing Crypto Modules...",
+"Loading Encryption System...",
+"Stabilizing Secure Network..."
 ];
 
-let i=0;
+let index=0;
 setInterval(()=>{
-    document.getElementById("loading-message").textContent=messages[i];
-    i=(i+1)%messages.length;
+    document.getElementById("loading-message").textContent=messages[index];
+    index=(index+1)%messages.length;
 },600);
 
-/* ---------------- REMOVE LOADER ---------------- */
+/* ---------------- REMOVE LOADING ---------------- */
 setTimeout(()=>{
     const ls=document.getElementById("loading-screen");
-    ls.style.transition="0.8s";
+    ls.style.transition="0.9s";
     ls.style.opacity="0";
-    setTimeout(()=>ls.style.display="none",900);
+    setTimeout(()=>ls.style.display="none",1000);
 },3300);
 
 /* ===================================================== */
@@ -400,13 +572,14 @@ function animateStars(){
         if(s.opacity<0.2)s.opacity=0.2;
 
         ctx.globalAlpha=s.opacity;
-        ctx.fillStyle="white";
+        ctx.fillStyle="#2544E3";
         ctx.beginPath();
         ctx.arc(s.x,s.y,s.size,0,Math.PI*2);
         ctx.fill();
 
         if(s.dir!=="down"&&s.size>1.4){
             ctx.globalAlpha=s.opacity*0.5;
+            ctx.fillStyle="#2544E3";
             for(let i=1;i<=4;i++){
                 let tx=s.dir==="left"?s.x+i*s.speed*2:s.x-i*s.speed*2;
                 ctx.beginPath();
@@ -469,8 +642,8 @@ createLoadSky();
 function drawNebulas(){
     nebulas.forEach(n=>{
         let g=lctx.createRadialGradient(n.x,n.y,0,n.x,n.y,n.r);
-        g.addColorStop(0,`rgba(0,230,255,${n.a})`);
-        g.addColorStop(0.5,`rgba(0,120,255,${n.a*0.5})`);
+        g.addColorStop(0,`rgba(37,68,227,${n.a})`);
+        g.addColorStop(0.5,`rgba(37,68,227,${n.a*0.5})`);
         g.addColorStop(1,'rgba(0,0,0,0)');
         lctx.fillStyle=g;
         lctx.beginPath();
@@ -483,8 +656,8 @@ function animateLoad(){
     lctx.clearRect(0,0,innerWidth,innerHeight);
 
     let bg=lctx.createLinearGradient(0,0,innerWidth,innerHeight);
-    bg.addColorStop(0,"#020312");
-    bg.addColorStop(1,"#000");
+    bg.addColorStop(0,"white");
+    bg.addColorStop(1,"#2544E3");
     lctx.fillStyle=bg;
     lctx.fillRect(0,0,innerWidth,innerHeight);
 
@@ -503,13 +676,14 @@ function animateLoad(){
         if(s.opacity<0.2)s.opacity=0.2;
 
         lctx.globalAlpha=s.opacity;
-        lctx.fillStyle="white";
+        lctx.fillStyle="#2544E3";
         lctx.beginPath();
         lctx.arc(s.x,s.y,s.size,0,Math.PI*2);
         lctx.fill();
 
         if(s.comet){
             lctx.globalAlpha=s.opacity*0.6;
+            lctx.fillStyle="#2544E3";
             for(let i=1;i<=6;i++){
                 let tx=s.x-s.dx*s.speed*i*1.5;
                 let ty=s.y-s.dy*s.speed*i*1.5;

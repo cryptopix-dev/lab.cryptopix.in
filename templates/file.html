@@ -3,10 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Quantum Lab – File Encryption</title>
+    <title>Encryption Lab - cryptopix</title>
 
     <!-- GOOGLE FONTS -->
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+
+    <!-- PARTICLE BACKGROUND -->
+    <link rel="stylesheet" href="/static/style.css" />
+    <script src="/static/jquery-1.11.1.min.js"></script>
+    <script src="/static/jquery.particleground.min.js"></script>
+    <script src="/static/demo.js"></script>
 
     <style>
 /* -------------------------------------------------- */
@@ -16,9 +22,30 @@
 
 body{
     font-family:'Poppins',sans-serif;
-    background:black;
-    color:white;
+    background:white;
+    color:#2544E3;
     overflow-x:hidden;
+}
+
+h1,h2,h3,h4,h5,h6{
+    color:#2544E3;
+}
+
+/* ---------------- PARTICLE BACKGROUND ---------------- */
+#particles{
+    position:fixed;
+    top:0;left:0;
+    width:100%;height:100%;
+    z-index:-3;
+    background:white;
+}
+
+/* Particleground canvas */
+#particles .pg-canvas{
+    position:absolute;
+    top:0;left:0;
+    width:100%;height:100%;
+    z-index:1;
 }
 
 /* -------------------------------------------------- */
@@ -28,7 +55,7 @@ body{
     position:fixed;
     top:0;left:0;
     width:100%;height:100%;
-    z-index:-1;
+    z-index:-2;
 }
 
 /* -------------------------------------------------- */
@@ -42,7 +69,7 @@ body{
     display:flex;
     align-items:center;
     justify-content:center;
-    background:black;
+    background:white;
     overflow:hidden;
 }
 
@@ -82,7 +109,7 @@ body{
 
 #loading-message{
     margin-top:15px;
-    color:#00eaff;
+    color:#2544E3;
     font-size:1.2rem;
     animation:flicker 0.2s infinite;
 }
@@ -91,7 +118,7 @@ body{
 .loading-bar{
     width:300px;
     height:8px;
-    background:#222;
+    background:#ddd;
     overflow:hidden;
     border-radius:8px;
     margin:20px auto 0 auto;
@@ -100,7 +127,7 @@ body{
 .loading-progress{
     width:0%;
     height:100%;
-    background:linear-gradient(90deg,#00eaff,#0097ff);
+    background:linear-gradient(90deg,#2544E3,#2544E3);
     animation:loading 3s linear forwards;
 }
 
@@ -120,7 +147,7 @@ header img{width:80px;height:80px;}
 /* -------------------------------------------------- */
 .content-card{
     background:rgba(255,255,255,0.06);
-    border:1px solid rgba(0,255,255,0.25);
+    border:1px solid rgba(37,68,227,0.25);
     max-width:800px;
     margin:120px auto 40px auto;
     padding:40px;
@@ -130,19 +157,12 @@ header img{width:80px;height:80px;}
     transition:0.3s;
 }
 .content-card:hover{
-    box-shadow:0 0 25px #00eaff;
 }
 
 .content-card h1{
     font-family:'Orbitron';
-    color:#00eaff;
+    color:#2544E3;
     font-size:2.4rem;
-    animation:glow 2.5s infinite alternate;
-}
-
-@keyframes glow{
-    0%{text-shadow:0 0 10px #00eaff;}
-    100%{text-shadow:0 0 25px #00eaff;}
 }
 
 .content-card h2{
@@ -162,24 +182,24 @@ header img{width:80px;height:80px;}
 
 .content-card input{
     background:rgba(255,255,255,0.1);
-    color:white;
-    border:1px solid rgba(0,255,255,0.3);
+    color:#2544E3;
+    border:1px solid rgba(37,68,227,0.3);
 }
 .content-card input:focus{
     outline:none;
-    border-color:#00eaff;
-    box-shadow:0 0 10px #00eaff;
+    border-color:#2544E3;
 }
 
 .content-card button{
-    background:#00eaff;
-    color:black;
+    background:#2544E3;
+    color:white;
     font-weight:700;
     cursor:pointer;
     transition:0.2s;
+    text-align:center;
 }
 .content-card button:hover{
-    background:#0097ff;
+    background:#2544E3;
 }
 
 /* -------------------------------------------------- */
@@ -200,6 +220,9 @@ header img{width:80px;height:80px;}
 <!-- BACKGROUND STARFIELD -->
 <canvas id="star-canvas"></canvas>
 
+<!-- PARTICLE BACKGROUND -->
+<div id="particles"></div>
+
 <!-- LOADING SCREEN -->
 <div id="loading-screen">
     <canvas id="loading-canvas"></canvas>
@@ -218,7 +241,7 @@ header img{width:80px;height:80px;}
 <!-- MAIN CONTENT -->
 <section>
     <div class="content-card">
-        <h1>File Encryption / Decryption</h1>
+        <h1>File Encryption</h1>
 
         {% with messages = get_flashed_messages() %}
             {% if messages %}
@@ -237,8 +260,9 @@ header img{width:80px;height:80px;}
             <label>Choose File:</label>
             <input type="file" name="file" required>
 
-            <label>Password:</label>
-            <input type="password" name="password" required>
+            <label>Password (optional):</label>
+            <input type="password" name="password">
+            <div class="password-note">NOTE: Leave empty to use your email as the password so you can remember your password.</div>
 
             <button type="submit">Encrypt File</button>
         </form>
@@ -322,7 +346,7 @@ function animateStars(){
         if(s.opacity<0.2)s.opacity=0.2;
 
         ctx.globalAlpha=s.opacity;
-        ctx.fillStyle="white";
+        ctx.fillStyle="#2544E3";
         ctx.beginPath();
         ctx.arc(s.x,s.y,s.size,0,Math.PI*2);
         ctx.fill();
@@ -391,9 +415,9 @@ createLoadSky();
 function drawNebulas(){
     nebulas.forEach(n=>{
         let g=lctx.createRadialGradient(n.x,n.y,0,n.x,n.y,n.r);
-        g.addColorStop(0,`rgba(0,230,255,${n.a})`);
-        g.addColorStop(0.5,`rgba(0,120,255,${n.a*0.5})`);
-        g.addColorStop(1,'rgba(0,0,0,0)');
+        g.addColorStop(0,`rgba(37,68,227,${n.a})`);
+        g.addColorStop(0.5,`rgba(37,68,227,${n.a*0.5})`);
+        g.addColorStop(1,'rgba(255,255,255,0)');
         lctx.fillStyle=g;
         lctx.beginPath();
         lctx.arc(n.x,n.y,n.r,0,Math.PI*2);
@@ -405,8 +429,8 @@ function animateLoad(){
     lctx.clearRect(0,0,innerWidth,innerHeight);
 
     let bg=lctx.createLinearGradient(0,0,innerWidth,innerHeight);
-    bg.addColorStop(0,"#020312");
-    bg.addColorStop(1,"#000");
+    bg.addColorStop(0,"white");
+    bg.addColorStop(1,"#2544E3");
     lctx.fillStyle=bg;
     lctx.fillRect(0,0,innerWidth,innerHeight);
 
@@ -427,7 +451,7 @@ function animateLoad(){
         lctx.globalAlpha=s.opacity;
         lctx.beginPath();
         lctx.arc(s.x,s.y,s.size,0,Math.PI*2);
-        lctx.fillStyle="white";
+        lctx.fillStyle="#2544E3";
         lctx.fill();
 
         if(s.comet){

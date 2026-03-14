@@ -3,10 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Quantum Lab – Text Encryption</title>
+    <title>Encryption Lab - cryptopix</title>
 
     <!-- GOOGLE FONTS -->
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+
+    <!-- PARTICLE BACKGROUND -->
+    <link rel="stylesheet" href="/static/style.css" />
+    <script src="/static/jquery-1.11.1.min.js"></script>
+    <script src="/static/jquery.particleground.min.js"></script>
+    <script src="/static/demo.js"></script>
 
     <style>
         /* ---------------- GLOBAL RESET ---------------- */
@@ -14,135 +20,117 @@
 
         body {
             font-family: 'Poppins', sans-serif;
-            background: black;
-            color: white;
+            background: white;
+            color: #2544E3;
             overflow-x: hidden;
         }
 
-        /* ---------------- STARFIELD BACKGROUND (MAIN PAGE) ---------------- */
-        #bg-canvas {
-            position: fixed;
-            top: 0; left: 0;
-            width: 100%; height: 100%;
-            z-index: -1;
-            background: black;
+        h1, h2, h3, h4, h5, h6 {
+            color: #2544E3;
         }
 
-        /* ---------------- LOADING SCREEN ---------------- */
-        #loading-screen {
-            position: fixed;
-            top: 0; left: 0;
-            width: 100%; height: 100%;
-            background: radial-gradient(circle at center, #050818, #000000 70%);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            z-index: 9999;
-            overflow: hidden;
+        /* ---------------- PARTICLE BACKGROUND ---------------- */
+        #particles{
+            position:fixed;
+            top:0;left:0;
+            width:100%;height:100%;
+            z-index:-3;
+            background:white;
         }
 
-        /* Canvas for loading stars & comets */
-        #loading-canvas {
-            position: absolute;
-            top: 0; left: 0;
-            width: 100%; height: 100%;
+        /* Particleground canvas */
+        #particles .pg-canvas{
+            position:absolute;
+            top:0;left:0;
+            width:100%;height:100%;
+            z-index:1;
         }
 
-        /* Scanline + distortion overlay */
-        #loading-screen::before {
-            content: '';
-            position: absolute;
-            top: 0; left: 0;
-            width: 100%; height: 100%;
-            background: repeating-linear-gradient(
-                0deg,
-                transparent,
-                transparent 2px,
-                rgba(255, 255, 255, 0.03) 2px,
-                rgba(255, 255, 255, 0.03) 4px
-            );
-            animation: distort 2s linear infinite;
-            pointer-events: none;
+        /* -------------------------------------------------- */
+        /* MAIN STARFIELD BACKGROUND */
+        /* -------------------------------------------------- */
+        #star-canvas{
+            position:fixed;
+            top:0;left:0;
+            width:100%;height:100%;
+            z-index:-2;
+            background:white;
         }
 
-        @keyframes distort {
-            0% { background-position: 0% 0%; }
-            25% { background-position: 100% 0%; }
-            50% { background-position: 100% 100%; }
-            75% { background-position: 0% 100%; }
-            100% { background-position: 0% 0%; }
+        /* -------------------------------------------------- */
+        /* LOADING SCREEN (NEBULA + COMETS) */
+        /* -------------------------------------------------- */
+        #loading-screen{
+            position:fixed;
+            top:0;left:0;
+            width:100%;height:100%;
+            z-index:9999;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            background:white;
+            overflow:hidden;
         }
 
-        .loading-content {
-            position: relative;
-            z-index: 2;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            text-align: center;
-            padding: 20px;
+        #loading-canvas{
+            position:absolute;
+            top:0;left:0;
+            width:100%;height:100%;
+            z-index:0;
         }
 
-        #loading-logo {
-            width: 140px;
-            height: 140px;
-            background: url('/static/logo.png');
-            background-size: contain;
-            background-repeat: no-repeat;
-            animation: pulse 2s infinite, glitch 0.55s infinite;
+        .loading-content{
+            z-index:5;
+            text-align:center;
         }
 
-        @keyframes pulse {
-            0% { transform: scale(1); opacity: 0.8; }
-            50% { transform: scale(1.15); opacity: 1; }
-            100% { transform: scale(1); opacity: 0.8; }
+        #loading-logo{
+            width:160px;
+            height:160px;
+            background:url('/static/logo.png');
+            background-size:contain;
+            background-repeat:no-repeat;
+            margin:auto;
+            animation:pulse 2s infinite, flicker 0.1s infinite;
         }
 
-        @keyframes glitch {
-            0% { transform: translate(0); filter: hue-rotate(0deg); }
-            10% { transform: translate(-1px, 1px); filter: hue-rotate(90deg); }
-            20% { transform: translate(1px, -1px); filter: hue-rotate(180deg); }
-            30% { transform: translate(-1px, -1px); filter: hue-rotate(270deg); }
-            40% { transform: translate(1px, 1px); filter: hue-rotate(0deg); }
-            50% { transform: translate(0); filter: hue-rotate(90deg); }
-            60% { transform: translate(1px, -1px); filter: hue-rotate(180deg); }
-            70% { transform: translate(-1px, 1px); filter: hue-rotate(270deg); }
-            80% { transform: translate(1px, 1px); filter: hue-rotate(0deg); }
-            90% { transform: translate(-1px, -1px); filter: hue-rotate(90deg); }
-            100% { transform: translate(0); filter: hue-rotate(0deg); }
+        @keyframes pulse{
+            0%{transform:scale(1);opacity:0.7;}
+            50%{transform:scale(1.15);opacity:1;}
+            100%{transform:scale(1);opacity:0.7;}
         }
 
-        @keyframes flicker {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.4; }
+        @keyframes flicker{
+            0%,100%{opacity:1;}
+            50%{opacity:0.4;}
         }
 
-        .loading-bar {
-            width: 300px;
-            height: 8px;
-            background: #222;
-            border-radius: 10px;
-            margin-top: 30px;
-            overflow: hidden;
+        #loading-message{
+            margin-top:15px;
+            color:#2544E3;
+            font-size:1.2rem;
+            animation:flicker 0.2s infinite;
         }
 
-        .loading-progress {
-            width: 0%;
-            height: 100%;
-            background: linear-gradient(90deg, #00e7ff, #0077ff);
-            animation: loading 3s linear forwards;
+        .loading-bar{
+            width:300px;
+            height:8px;
+            background:#ddd;
+            overflow:hidden;
+            border-radius:8px;
+            margin:20px auto 0 auto;
         }
 
-        @keyframes loading {
-            0% { width: 0; }
-            100% { width: 100%; }
+        .loading-progress{
+            width:0%;
+            height:100%;
+            background:linear-gradient(90deg,#2544E3,#2544E3);
+            animation:loading 3s linear forwards;
         }
 
-        #loading-message {
-            margin-top: 20px;
-            font-size: 1.2rem;
-            color: #00eaff;
-            animation: flicker 0.15s infinite;
+        @keyframes loading{
+            0%{width:0;}
+            100%{width:100%;}
         }
 
         /* ---------------- HEADER ---------------- */
@@ -160,7 +148,7 @@
         /* ---------------- CARD SECTION ---------------- */
         .content-card {
             background: rgba(255, 255, 255, 0.05);
-            border: 1px solid rgba(0, 255, 255, 0.2);
+            border: 1px solid rgba(37,68,227, 0.2);
             backdrop-filter: blur(8px);
             border-radius: 15px;
             width: auto;
@@ -172,20 +160,13 @@
         }
 
         .content-card:hover {
-            box-shadow: 0 0 25px #00eaff;
         }
 
         .content-card h1 {
             font-family: 'Orbitron', sans-serif;
             font-size: 2.5rem;
-            color: #00eaff;
+            color: #2544E3;
             margin-bottom: 20px;
-            animation: glowText 2.5s infinite alternate;
-        }
-
-        @keyframes glowText {
-            0% { text-shadow: 0 0 10px #00eaff; }
-            100% { text-shadow: 0 0 25px #00eaff; }
         }
 
         .content-card h2 {
@@ -210,9 +191,9 @@
             width: 100%;
             padding: 10px;
             background: rgba(255, 255, 255, 0.1);
-            border: 1px solid rgba(0, 255, 255, 0.2);
+            border: 1px solid rgba(37,68,227, 0.2);
             border-radius: 5px;
-            color: white;
+            color: #2544E3;
             margin-bottom: 15px;
             font-family: 'Poppins', sans-serif;
         }
@@ -220,23 +201,23 @@
         .content-card textarea:focus,
         .content-card input[type="password"]:focus {
             outline: none;
-            border-color: #00eaff;
-            box-shadow: 0 0 10px #00eaff;
+            border-color: #2544E3;
         }
 
         .content-card button {
-            background: #00eaff;
-            color: black;
+            background: #2544E3;
+            color: white;
             padding: 12px 25px;
             border: none;
             border-radius: 5px;
             font-weight: 600;
             cursor: pointer;
             transition: 0.2s;
+            text-align: center;
         }
-
+        
         .content-card button:hover {
-            background: #0097ff;
+            background: #2544E3;
         }
 
         .flash {
@@ -378,15 +359,18 @@
 
 <body>
 
-<!-- MAIN BACKGROUND STARFIELD -->
-<canvas id="bg-canvas"></canvas>
+<!-- MAIN STARFIELD -->
+<canvas id="star-canvas"></canvas>
+
+<!-- PARTICLE BACKGROUND -->
+<div id="particles"></div>
 
 <!-- LOADING SCREEN: MINI QUANTUM NIGHT SKY -->
 <div id="loading-screen">
     <canvas id="loading-canvas"></canvas>
     <div class="loading-content">
         <div id="loading-logo"></div>
-        <p id="loading-message">Entering Quantum Lab by Cryptopix</p>
+        <p id="loading-message">Entering Quantum Lab...</p>
         <div class="loading-bar"><div class="loading-progress"></div></div>
     </div>
 </div>
@@ -399,7 +383,7 @@
 <!-- MAIN CONTENT -->
 <section>
     <div class="content-card">
-        <h1>Text Encryption / Decryption</h1>
+        <h1>Text Ecryption</h1>
 
         {% with messages = get_flashed_messages() %}
             {% if messages %}
@@ -416,8 +400,9 @@
             <input type="hidden" name="action" value="encrypt">
             <label for="text">Text to encrypt:</label>
             <textarea name="text" id="text" rows="6" required></textarea>
-            <label for="password">Password:</label>
-            <input type="password" name="password" id="password" required>
+            <label for="password">Password (optional):</label>
+            <input type="password" name="password" id="password">
+            <div class="password-note">NOTE: Leave empty to use your email as the password so you can remember your password.</div>
             <button type="submit">Encrypt</button>
         </form>
     </div>
@@ -425,242 +410,207 @@
 
 <script>
 /* ---------------- LOADING MESSAGES ---------------- */
-const messages = [
-    "Entering Quantum Lab by Cryptopix",
-    "Initializing Encryption Protocols",
-    "Spinning Up Quantum Nodes",
-    "Loading Secure Algorithms",
-    "Stabilizing Data Universe",
-    "Securing Your Information"
+const messages=[
+"Entering Quantum Lab...",
+"Initializing Quantum Engine...",
+"Preparing Crypto Modules...",
+"Loading Encryption System...",
+"Stabilizing Secure Network..."
 ];
 
-let messageIndex = 0;
-const loadingMessage = document.getElementById("loading-message");
-const messageInterval = setInterval(() => {
-    messageIndex = (messageIndex + 1) % messages.length;
-    loadingMessage.textContent = messages[messageIndex];
-}, 600);
+let index=0;
+setInterval(()=>{
+    document.getElementById("loading-message").textContent=messages[index];
+    index=(index+1)%messages.length;
+},600);
 
-setTimeout(() => {
-    clearInterval(messageInterval);
-}, 3200);
+/* ---------------- REMOVE LOADING ---------------- */
+setTimeout(()=>{
+    const ls=document.getElementById("loading-screen");
+    ls.style.transition="0.9s";
+    ls.style.opacity="0";
+    setTimeout(()=>ls.style.display="none",1000);
+},3300);
 
-/* ---------------- REMOVE LOADING SCREEN ---------------- */
-setTimeout(() => {
-    const ls = document.getElementById("loading-screen");
-    ls.style.transition = "opacity 0.8s ease";
-    ls.style.opacity = "0";
-    setTimeout(() => {
-        ls.style.display = "none";
-    }, 800);
-}, 3200);
+/* ===================================================== */
+/* MAIN BACKGROUND STARFIELD */
+/* ===================================================== */
 
-/* ---------------- STARFIELD ANIMATION – MAIN BACKGROUND ---------------- */
-const bgCanvas = document.getElementById("bg-canvas");
-const bgCtx = bgCanvas.getContext("2d");
-let bgStars = [];
+const canvas=document.getElementById("star-canvas");
+const ctx=canvas.getContext("2d");
 
-function resizeBg() {
-    bgCanvas.width = window.innerWidth;
-    bgCanvas.height = window.innerHeight;
+function resizeBG(){
+    canvas.width=innerWidth;
+    canvas.height=innerHeight;
 }
-resizeBg();
-window.addEventListener("resize", () => {
-    resizeBg();
-    bgStars = [];
-    createBgStars();
-});
+resizeBG();
+onresize=resizeBG;
 
-function createBgStars() {
-    const count = 220;
-    for (let i = 0; i < count; i++) {
-        let direction = "down";
-        const r = Math.random();
-        if (r < 0.1) direction = "left";
-        else if (r < 0.2) direction = "right";
+let stars=[];
 
-        bgStars.push({
-            x: Math.random() * bgCanvas.width,
-            y: Math.random() * bgCanvas.height,
-            speed: Math.random() * 1.2 + 0.2,
-            size: Math.random() * 2 + 0.5,
-            opacity: Math.random() * 0.8 + 0.2,
-            direction: direction,
-            twinkle: Math.random() * 0.02 - 0.01
+function createStars(){
+    stars=[];
+    for(let i=0;i<220;i++){
+        let dir="down";
+        let r=Math.random();
+        if(r<0.1)dir="left";
+        else if(r<0.2)dir="right";
+
+        stars.push({
+            x:Math.random()*innerWidth,
+            y:Math.random()*innerHeight,
+            speed:Math.random()*1.2+0.3,
+            size:Math.random()*2+0.4,
+            opacity:Math.random()*0.8+0.2,
+            dir,
+            tw:Math.random()*0.03-0.015
         });
     }
 }
-createBgStars();
+createStars();
 
-function animateBgStars() {
-    bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+function animateStars(){
+    ctx.clearRect(0,0,innerWidth,innerHeight);
 
-    bgStars.forEach(star => {
-        // Movement
-        if (star.direction === "down") {
-            star.y += star.speed * 0.6;
-            if (star.y > bgCanvas.height) star.y = 0;
-        } else if (star.direction === "left") {
-            star.x -= star.speed;
-            if (star.x < 0) star.x = bgCanvas.width;
-        } else if (star.direction === "right") {
-            star.x += star.speed;
-            if (star.x > bgCanvas.width) star.x = 0;
-        }
+    stars.forEach(s=>{
+        if(s.dir==="down")s.y+=s.speed;
+        if(s.dir==="left")s.x-=s.speed;
+        if(s.dir==="right")s.x+=s.speed;
 
-        // Twinkle
-        star.opacity += star.twinkle;
-        if (star.opacity > 1) star.opacity = 1;
-        if (star.opacity < 0.1) star.opacity = 0.1;
-        star.twinkle = Math.random() * 0.04 - 0.02;
+        if(s.y>innerHeight)s.y=0;
+        if(s.x>innerWidth)s.x=0;
+        if(s.x<0)s.x=innerWidth;
 
-        // Draw star
-        bgCtx.globalAlpha = star.opacity;
-        bgCtx.fillStyle = "white";
-        bgCtx.beginPath();
-        bgCtx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
-        bgCtx.fill();
+        s.opacity+=s.tw;
+        if(s.opacity>1)s.opacity=1;
+        if(s.opacity<0.2)s.opacity=0.2;
 
-        // Comet trails for horizontal movers
-        if (star.direction !== "down" && star.size > 1.4) {
-            bgCtx.globalAlpha = star.opacity * 0.45;
-            for (let i = 1; i <= 3; i++) {
-                let trailX = star.direction === "left"
-                    ? star.x + i * star.speed * 1.8
-                    : star.x - i * star.speed * 1.8;
-                let trailY = star.y;
-                bgCtx.beginPath();
-                bgCtx.arc(trailX, trailY, star.size * (1 - i * 0.3), 0, Math.PI * 2);
-                bgCtx.fill();
+        ctx.globalAlpha=s.opacity;
+        ctx.fillStyle="#2544E3";
+        ctx.beginPath();
+        ctx.arc(s.x,s.y,s.size,0,Math.PI*2);
+        ctx.fill();
+
+        if(s.dir!=="down"&&s.size>1.4){
+            ctx.globalAlpha=s.opacity*0.5;
+            ctx.fillStyle="#2544E3";
+            for(let i=1;i<=4;i++){
+                let tx=s.dir==="left"?s.x+i*s.speed*2:s.x-i*s.speed*2;
+                ctx.beginPath();
+                ctx.arc(tx,s.y,s.size*(1-i*0.25),0,Math.PI*2);
+                ctx.fill();
             }
         }
     });
 
-    bgCtx.globalAlpha = 1;
-    requestAnimationFrame(animateBgStars);
+    requestAnimationFrame(animateStars);
 }
-animateBgStars();
+animateStars();
 
-/* ---------------- LOADING STARFIELD & COMETS ---------------- */
-const loadCanvas = document.getElementById("loading-canvas");
-const loadCtx = loadCanvas.getContext("2d");
-let loadStars = [];
-let nebulae = [];
+/* ===================================================== */
+/* LOADING SCREEN SKY (NEBULA + COMETS) */
+/* ===================================================== */
 
-function resizeLoad() {
-    loadCanvas.width = window.innerWidth;
-    loadCanvas.height = window.innerHeight;
+const lc=document.getElementById("loading-canvas");
+const lctx=lc.getContext("2d");
+
+function resizeLoad(){
+    lc.width=innerWidth;
+    lc.height=innerHeight;
 }
 resizeLoad();
-window.addEventListener("resize", () => {
-    resizeLoad();
-    loadStars = [];
-    nebulae = [];
-    createLoadStars();
-    createNebulae();
-});
 
-function createLoadStars() {
-    const count = 140;
-    for (let i = 0; i < count; i++) {
-        const isComet = Math.random() < 0.15;
-        loadStars.push({
-            x: Math.random() * loadCanvas.width,
-            y: Math.random() * loadCanvas.height,
-            speed: isComet ? (Math.random() * 4 + 2) : (Math.random() * 1.2 + 0.4),
-            size: isComet ? (Math.random() * 2 + 1.5) : (Math.random() * 1.6 + 0.5),
-            opacity: Math.random() * 0.8 + 0.2,
-            dirX: isComet ? (Math.random() < 0.5 ? -1 : 1) : 0,
-            dirY: isComet ? (Math.random() * 0.3 - 0.15) : 1,
-            comet: isComet,
-            twinkle: Math.random() * 0.03 - 0.015
+let lstars=[];
+let nebulas=[];
+
+function createLoadSky(){
+    lstars=[];
+    nebulas=[];
+
+    for(let i=0;i<120;i++){
+        let comet=Math.random()<0.15;
+        lstars.push({
+            x:Math.random()*innerWidth,
+            y:Math.random()*innerHeight,
+            speed:comet?(Math.random()*4+2):(Math.random()*1+0.4),
+            size:comet?(Math.random()*2+1.4):(Math.random()*1.5+0.3),
+            dx:comet?(Math.random()<0.5?-1:1):0,
+            dy:comet?(Math.random()*0.3-0.15):1,
+            opacity:Math.random()*0.8+0.2,
+            tw:Math.random()*0.03-0.015,
+            comet
+        });
+    }
+
+    for(let i=0;i<3;i++){
+        nebulas.push({
+            x:Math.random()*innerWidth,
+            y:Math.random()*innerHeight,
+            r:Math.random()*250+150,
+            a:Math.random()*0.15+0.06
         });
     }
 }
+createLoadSky();
 
-function createNebulae() {
-    const count = 3;
-    for (let i = 0; i < count; i++) {
-        nebulae.push({
-            x: Math.random() * loadCanvas.width,
-            y: Math.random() * loadCanvas.height,
-            radius: Math.random() * 250 + 150,
-            alpha: Math.random() * 0.18 + 0.08
-        });
-    }
-}
-
-createLoadStars();
-createNebulae();
-
-function drawNebulae() {
-    nebulae.forEach(n => {
-        const gradient = loadCtx.createRadialGradient(
-            n.x, n.y, 0,
-            n.x, n.y, n.radius
-        );
-        gradient.addColorStop(0, `rgba(0, 231, 255, ${n.alpha})`);
-        gradient.addColorStop(0.4, `rgba(0, 119, 255, ${n.alpha * 0.5})`);
-        gradient.addColorStop(1, "rgba(0, 0, 0, 0)");
-
-        loadCtx.fillStyle = gradient;
-        loadCtx.beginPath();
-        loadCtx.arc(n.x, n.y, n.radius, 0, Math.PI * 2);
-        loadCtx.fill();
+function drawNebulas(){
+    nebulas.forEach(n=>{
+        let g=lctx.createRadialGradient(n.x,n.y,0,n.x,n.y,n.r);
+        g.addColorStop(0,`rgba(37,68,227,${n.a})`);
+        g.addColorStop(0.5,`rgba(37,68,227,${n.a*0.5})`);
+        g.addColorStop(1,'rgba(0,0,0,0)');
+        lctx.fillStyle=g;
+        lctx.beginPath();
+        lctx.arc(n.x,n.y,n.r,0,Math.PI*2);
+        lctx.fill();
     });
 }
 
-function animateLoadingSky() {
-    loadCtx.clearRect(0, 0, loadCanvas.width, loadCanvas.height);
+function animateLoad(){
+    lctx.clearRect(0,0,innerWidth,innerHeight);
 
-    // Soft background gradient
-    const bgGrad = loadCtx.createLinearGradient(0, 0, loadCanvas.width, loadCanvas.height);
-    bgGrad.addColorStop(0, "#020312");
-    bgGrad.addColorStop(1, "#000000");
-    loadCtx.fillStyle = bgGrad;
-    loadCtx.fillRect(0, 0, loadCanvas.width, loadCanvas.height);
+    let bg=lctx.createLinearGradient(0,0,innerWidth,innerHeight);
+    bg.addColorStop(0,"white");
+    bg.addColorStop(1,"#2544E3");
+    lctx.fillStyle=bg;
+    lctx.fillRect(0,0,innerWidth,innerHeight);
 
-    // Nebulae
-    drawNebulae();
+    drawNebulas();
 
-    // Stars & comets
-    loadStars.forEach(star => {
-        star.x += star.dirX * star.speed;
-        star.y += star.dirY * star.speed;
+    lstars.forEach(s=>{
+        s.x+=s.dx*s.speed;
+        s.y+=s.dy*s.speed;
 
-        // Wrap around edges
-        if (star.x < -20) star.x = loadCanvas.width + 20;
-        if (star.x > loadCanvas.width + 20) star.x = -20;
-        if (star.y > loadCanvas.height + 20) star.y = -20;
+        if(s.x<-50)s.x=innerWidth+40;
+        if(s.x>innerWidth+50)s.x=-40;
+        if(s.y>innerHeight+50)s.y=-40;
 
-        // Twinkle
-        star.opacity += star.twinkle;
-        if (star.opacity > 1) star.opacity = 1;
-        if (star.opacity < 0.2) star.opacity = 0.2;
-        star.twinkle = Math.random() * 0.04 - 0.02;
+        s.opacity+=s.tw;
+        if(s.opacity>1)s.opacity=1;
+        if(s.opacity<0.2)s.opacity=0.2;
 
-        loadCtx.globalAlpha = star.opacity;
-        loadCtx.fillStyle = "white";
-        loadCtx.beginPath();
-        loadCtx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
-        loadCtx.fill();
+        lctx.globalAlpha=s.opacity;
+        lctx.fillStyle="#2544E3";
+        lctx.beginPath();
+        lctx.arc(s.x,s.y,s.size,0,Math.PI*2);
+        lctx.fill();
 
-        if (star.comet) {
-            loadCtx.globalAlpha = star.opacity * 0.6;
-            for (let i = 1; i <= 6; i++) {
-                let trailX = star.x - star.dirX * star.speed * i * 1.7;
-                let trailY = star.y - star.dirY * star.speed * i * 1.7;
-                loadCtx.beginPath();
-                loadCtx.arc(trailX, trailY, star.size * (1 - i * 0.13), 0, Math.PI * 2);
-                loadCtx.fill();
+        if(s.comet){
+            lctx.globalAlpha=s.opacity*0.6;
+            lctx.fillStyle="#2544E3";
+            for(let i=1;i<=6;i++){
+                let tx=s.x-s.dx*s.speed*i*1.5;
+                let ty=s.y-s.dy*s.speed*i*1.5;
+                lctx.beginPath();
+                lctx.arc(tx,ty,s.size*(1-i*0.15),0,Math.PI*2);
+                lctx.fill();
             }
         }
     });
 
-    loadCtx.globalAlpha = 1;
-    requestAnimationFrame(animateLoadingSky);
+    requestAnimationFrame(animateLoad);
 }
-animateLoadingSky();
+animateLoad();
 </script>
 
 </body>
