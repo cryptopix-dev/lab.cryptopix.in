@@ -16,6 +16,8 @@ jobs:
           host: 46.28.44.211
           username: root
           key: ${{ secrets.SERVER_SSH_KEY }}
+          port: 22
+          timeout: 30s
           script: |
             cd /var/www/lab.cryptopix.in
             git pull cryptopix main
